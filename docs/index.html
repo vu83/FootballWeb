@@ -2,13 +2,8 @@
   data-goatcounter="https://footballweb-vu83.goatcounter.com/count"
   async
   src="https://gc.zgo.at/count.js">
-</script><link rel="stylesheet" href="motion.css?v=motion-20261128-mucha3"></head><body>
+</script><link rel="stylesheet" href="motion.css?v=motion-20261128-mucha4"><link rel="stylesheet" href="navigation.css?v=motion-20261128-mucha4"></head><body>
 <svg class="motion-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
-  <filter id="intro-ink" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-    <feColorMatrix result="logo-alpha" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.5 0 0 1.39"/>
-    <feFlood flood-color="#164538" result="green"/>
-    <feComposite in="green" in2="logo-alpha" operator="in"/>
-  </filter>
   <symbol id="football-mark" viewBox="0 0 160 160">
     <circle cx="80" cy="80" r="72" fill="#164538"/>
     <path fill="#f8edcc" d="M49 31 74 24 74 50 56 64 35 54ZM89 25 112 34 125 52 105 65 87 50ZM127 68 140 88 129 113 108 110 101 85ZM92 119 111 127 99 142 69 142 58 124 71 111ZM28 69 50 80 57 103 42 119 23 107 18 84Z"/>
@@ -20,22 +15,15 @@
     <div class="intro-frame" aria-hidden="true"></div>
     <div class="intro-scene-art" aria-hidden="true"></div>
     <svg class="intro-logo" viewBox="240 120 500 780" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <image id="brand-avatar" href="assets/motion/brand-avatar.jpg" width="980" height="980"/>
-        <path id="boot-outline" d="M367 469C344 482 325 511 319 537Q313 561 329 578Q342 568 349 581Q342 594 356 601L370 593Q397 613 426 647Q420 665 432 669Q443 669 449 661L458 669Q452 683 465 686Q476 688 481 678L494 683Q495 695 507 692Q518 692 519 682L529 682Q530 696 543 688L553 678Q571 666 565 647Q564 636 551 628L514 610Q484 586 471 537L465 515Q459 497 444 502Q429 505 425 524Q391 528 375 505Q364 490 374 472Z"/>
-        <clipPath id="boot-clip"><use href="#boot-outline"/></clipPath>
-        <clipPath id="avatar-crop"><rect x="240" y="120" width="500" height="780"/></clipPath>
-        <clipPath id="ball-clip"><circle cx="490" cy="785" r="80"/></clipPath>
-        <mask id="question-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="980" height="980">
-          <rect width="980" height="980" fill="#fff"/>
-          <use href="#boot-outline" fill="#000"/>
-          <circle cx="490" cy="785" r="80" fill="#000"/>
-        </mask>
-      </defs>
-      <g class="intro-mark">
-        <use href="#brand-avatar" mask="url(#question-mask)" clip-path="url(#avatar-crop)" filter="url(#intro-ink)"/>
-        <g class="intro-boot"><use href="#brand-avatar" clip-path="url(#boot-clip)" filter="url(#intro-ink)"/></g>
-        <g class="intro-ball"><use href="#brand-avatar" clip-path="url(#ball-clip)" filter="url(#intro-ink)"/></g>
+      <g class="intro-mark" fill="#164538">
+        <!-- Independent vector parts leave no raster fragments behind when kicked. -->
+        <path class="intro-question" d="M307 351C309 243 386 170 491 170C597 170 675 232 675 330C675 407 627 442 583 480C549 509 533 548 540 607C506 596 486 568 474 522C470 500 465 491 451 487C464 442 486 416 516 389C538 369 552 350 552 331C552 301 535 279 500 279C463 279 445 303 435 341L416 407C402 445 390 465 375 480L365 470C389 443 405 402 419 353Z"/>
+        <g class="intro-boot">
+          <path fill-rule="evenodd" d="M365 469C337 482 320 514 318 536C316 547 317 558 322 567C315 580 326 582 337 576L347 581C345 585 344 592 349 597C354 601 361 601 369 593C388 606 410 628 426 648C422 654 425 663 431 665C436 668 441 665 445 662L453 667C455 689 469 687 479 677L491 681C497 696 509 691 513 680L524 681C528 693 540 691 544 679C558 675 567 660 564 646C562 634 555 628 542 623L517 610C493 590 482 559 473 523C470 510 465 500 454 502C440 500 425 510 422 521C398 524 379 513 376 494L375 477ZM376 487C375 512 390 528 409 532C417 535 429 536 431 525C433 518 440 514 447 516C456 518 456 528 459 540L440 548C431 552 435 563 444 561L463 553L467 566L452 573C442 577 447 588 456 585L473 578L478 590L462 598C453 603 459 613 467 609L486 600L494 612L479 620C470 626 478 635 486 631L504 622C518 631 531 636 544 641C551 644 554 650 551 656C548 663 541 664 528 664C478 664 447 652 425 629C402 605 385 586 367 576C375 550 367 524 355 509C361 499 368 492 376 487ZM341 514C351 526 359 547 357 565C340 558 331 548 331 539C332 529 336 521 341 514Z"/>
+        </g>
+        <g transform="translate(490 785)">
+          <g class="intro-ball"><svg x="-76" y="-76" width="152" height="152" viewBox="0 0 160 160"><use href="#football-mark"/></svg></g>
+        </g>
       </g>
     </svg>
     <p id="introTitle" class="intro-wordmark">「足」夠了解？<span class="intro-caption">一起走進足球場</span></p>
@@ -55,25 +43,21 @@
   <div class="wipe-ball"></div>
 </div>
 <div id="motionStatus" class="visually-hidden" role="status" aria-live="polite"></div>
-<a class="skip-link" href="#main-content">跳到主要內容</a><div class="d-flex" id="wrapper">
-  <div class="bg-football-green text-white shadow-lg" id="sidebar-wrapper" aria-label="主要導覽">
-    <a class="sidebar-heading" href="#home"><span class="brand-title"><span>「足」夠</span><span>了解？</span></span></a>
-    <div class="list-group list-group-flush my-3">
-      <a href="#home" class="list-group-item list-group-item-action bg-transparent text-white active-nav" onclick="showPage('home')"><span class="nav-number" aria-hidden="true">01</span><i class="fa-solid fa-house nav-icon" aria-hidden="true"></i>首頁</a>
-      <a href="#rules" class="list-group-item list-group-item-action bg-transparent text-white" onclick="showPage('rules')"><span class="nav-number" aria-hidden="true">02</span><i class="fa-solid fa-flag-checkered nav-icon" aria-hidden="true"></i>足球規則</a>
-      <a href="#history" class="list-group-item list-group-item-action bg-transparent text-white" onclick="showPage('history')"><span class="nav-number" aria-hidden="true">03</span><i class="fa-solid fa-book-open nav-icon" aria-hidden="true"></i>臺灣足球史</a>
-      <a href="#leagues" class="list-group-item list-group-item-action bg-transparent text-white" onclick="showPage('leagues')"><span class="nav-number" aria-hidden="true">04</span><i class="fa-solid fa-trophy nav-icon" aria-hidden="true"></i>五大聯賽</a>
-      <a href="#game" class="list-group-item list-group-item-action bg-transparent text-white" onclick="showPage('game')"><span class="nav-number" aria-hidden="true">05</span><i class="fa-solid fa-lightbulb nav-icon" aria-hidden="true"></i>情境式問答</a>
+<a class="skip-link" href="#main-content">跳到主要內容</a><div id="wrapper">
+  <header class="site-header topbar" id="siteHeader">
+    <div class="site-header-inner">
+      <a class="site-brand" href="#home" aria-label="「足」夠了解？首頁"><img src="assets/nouveau-medallion.webp" alt="" width="44" height="44"><span>「足」夠了解？</span></a>
+      <nav id="primaryNav" class="primary-nav" aria-label="主要導覽">
+        <a href="#home" class="primary-link active-nav" aria-current="page"><i class="fa-solid fa-house nav-icon" aria-hidden="true"></i><span>首頁</span></a>
+        <a href="#rules" class="primary-link"><i class="fa-solid fa-flag-checkered nav-icon" aria-hidden="true"></i><span>足球規則</span></a>
+        <a href="#history" class="primary-link"><i class="fa-solid fa-book-open nav-icon" aria-hidden="true"></i><span>臺灣足球史</span></a>
+        <a href="#leagues" class="primary-link"><i class="fa-solid fa-trophy nav-icon" aria-hidden="true"></i><span>五大聯賽</span></a>
+        <a href="#game" class="primary-link"><i class="fa-solid fa-lightbulb nav-icon" aria-hidden="true"></i><span>情境式問答</span></a>
+      </nav>
+      <span id="pageLabel" class="visually-hidden">首頁</span>
     </div>
-  </div>
- 
+  </header>
   <div id="page-content-wrapper" class="w-100 bg-light-gray relative-wrap">
-    
-    <nav class="navbar navbar-light bg-white px-3 sticky-top topbar" aria-label="頁面工具">
-      <button class="btn btn-outline-success rounded-pill px-4 fw-bold" id="menu-toggle" aria-controls="sidebar-wrapper" aria-expanded="false">
-        <i class="fa-solid fa-bars me-2"></i>選單
-      </button><span id="pageLabel" class="page-label">首頁</span><a href="#game" class="top-quiz" onclick="showPage('game')">試答一題</a>
-    </nav>
  
     <main class="main-content" id="main-content" tabindex="-1">
       
@@ -570,7 +554,7 @@
  
 <section id="game" class="page-section container-fluid p-4" style="display:none"><div class="section-header quiz-header"><img class="quiz-mascot" src="assets/matchday-players.webp" alt="" aria-hidden="true" width="160" height="160"><span class="eyebrow">輪到你判斷</span><h2>足球情境問答</h2></div><p class="section-intro">從下方抽一張卡。每回合 10 題，答對得 10 分；答完會看到原因。</p><div class="quiz-toolbar"><div><span class="round-label">本回合 10 題</span><strong id="currentRoundText">0 / 10</strong></div><div><span>積分</span><strong><span id="currentScoreText">0</span> 分</strong></div><button id="restartRound" class="btn btn-outline-success" onclick="startNewGameRound()">重新抽題</button></div><progress id="quizProgress" max="10" value="0" aria-label="已回答題數"></progress><div id="quizStage" class="quiz-stage"><div class="quiz-arch" aria-hidden="true"></div><div class="deal-ball" aria-hidden="true"><svg class="motion-ball" viewBox="0 0 160 160"><use href="#football-mark"/></svg></div><div id="gameArea" class="card-fan-container"></div></div><div id="quizSummary" hidden></div><nav class="quiz-review-links d-flex flex-wrap justify-content-center gap-2 mt-4" aria-label="問答主題複習"><button class="btn btn-outline-success" onclick="showPage('rules')">複習足球規則</button><button class="btn btn-outline-success" onclick="showPage('leagues')">複習五大聯賽</button><button class="btn btn-outline-success" onclick="showPage('history')">複習臺灣足球史</button></nav></section>
  
-    <footer class="site-footer"><span>「足」夠了解？ · 足球推廣畢業專題</span><button id="replayIntro" class="intro-replay" type="button" onclick="replayOpening()">重播開場動畫</button><label class="motion-settings" for="motionMode">動畫<select id="motionMode"><option value="system">跟隨系統</option><option value="full">完整動畫</option></select></label><a class="footer-link" href="#game" onclick="showPage('game')"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i>情境式問答</a></footer></main> </div> </div> <div id="menuBackdrop" hidden></div><button id="backToTopBtn" title="回到頂部"><i class="fa-solid fa-chevron-up"></i></button>
+    <footer class="site-footer"><span>「足」夠了解？ · 足球推廣畢業專題</span><button id="replayIntro" class="intro-replay" type="button" onclick="replayOpening()">重播開場動畫</button><label class="motion-settings" for="motionMode">動畫<select id="motionMode"><option value="system">跟隨系統</option><option value="full">完整動畫</option></select></label><a class="footer-link" href="#game" onclick="showPage('game')"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i>情境式問答</a></footer></main> </div> </div><button id="backToTopBtn" title="回到頂部"><i class="fa-solid fa-chevron-up"></i></button>
  
 <div class="modal fade" id="videoModal" tabindex="-1" aria-labelledby="videoModalTitle">
   <div class="modal-dialog modal-dialog-centered modal-80">
@@ -588,4 +572,4 @@
 <div class="modal fade" id="questionModal" tabindex="-1" aria-labelledby="questionModalLabel"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 id="questionModalLabel" class="modal-title fs-5">情境式問答</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="稍後作答"></button></div><div class="modal-body p-4"><span id="questionCategory" class="eyebrow"></span><h3 id="questionText" class="mt-3"></h3><div id="optionsContainer" class="quiz-options"><button id="btnOptionA" class="btn btn-outline-success"></button><button id="btnOptionB" class="btn btn-outline-success"></button></div><div id="resultFeedback" hidden aria-live="polite"><div id="answerMotion" class="answer-motion" aria-hidden="true" hidden>
   <span class="answer-motion-goal"></span><span class="answer-motion-ball"></span><i class="answer-motion-icon fa-solid"></i>
 </div><h4 id="resultText"></h4><p id="answerExplanation"></p><a id="answerSource" target="_blank" rel="noopener noreferrer">查看相關資料</a></div><button id="nextQuestion" class="btn btn-success mt-3 w-100" hidden>繼續抽題</button></div></div></div></div>
-<script src="assets/bootstrap.bundle.min.js"></script><script src="data.js?v=visual-20261028h"></script><script src="pitch-data.js?v=visual-20261028h"></script><script src="motion.js?v=motion-20261128-mucha3"></script><script src="app.js?v=motion-20261128-mucha3"></script></body></html>
+<script src="assets/bootstrap.bundle.min.js"></script><script src="data.js?v=visual-20261028h"></script><script src="pitch-data.js?v=visual-20261028h"></script><script src="motion.js?v=motion-20261128-mucha4"></script><script src="app.js?v=motion-20261128-mucha4"></script></body></html>

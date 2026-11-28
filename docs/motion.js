@@ -6,7 +6,7 @@ window.FootballMotion = (() => {
   const byId = id => document.getElementById(id);
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const scopes = new Map();
-  const introKey = 'football-intro-mucha-20261128-v2';
+  const introKey = 'football-intro-mucha-20261128-v3';
   const modeKey = 'football-motion-mode';
   let motionMode = 'system';
   try {
@@ -92,6 +92,50 @@ window.FootballMotion = (() => {
 
   function finishIntro() { introCleanup?.(); }
 
+  function kickFrames(travel, rise) {
+    // Connected cubic arcs share tangents. Resampling by distance avoids the
+    // speed jumps caused by giving every control point its own CSS easing.
+    const arcs = [
+      [[0,0],[.16,-.86],[.39,-1.15],[.58,-.72]],
+      [[.58,-.72],[.77,-.29],[.76,-.02],[.84,-.08]],
+      [[.84,-.08],[.92,-.14],[.93,-.55],[1,-.44]]
+    ];
+    const samples = [{x:0,y:0,distance:0}];
+    let distance = 0;
+    for (const arc of arcs) {
+      for (let i=1; i<=80; i++) {
+        const t=i/80, u=1-t;
+        const weights=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];
+        const x=arc.reduce((sum,p,j)=>sum+p[0]*weights[j],0)*travel;
+        const y=arc.reduce((sum,p,j)=>sum+p[1]*weights[j],0)*rise;
+        const previous=samples.at(-1);
+        distance+=Math.hypot(x-previous.x,y-previous.y);
+        samples.push({x,y,distance});
+      }
+    }
+    const frames = [
+      {transform:'translate(0px,0px) rotate(0deg) scale(1)',opacity:1,offset:0},
+      {transform:'translate(0px,0px) rotate(0deg) scale(1)',opacity:1,offset:.43}
+    ];
+    let index=1;
+    for (let i=1; i<=96; i++) {
+      const t=i/96;
+      const travelled=distance*(1-Math.pow(1-t,1.12));
+      while (index<samples.length-1 && samples[index].distance<travelled) index++;
+      const a=samples[index-1], b=samples[index];
+      const between=(travelled-a.distance)/Math.max(.001,b.distance-a.distance);
+      const x=a.x+(b.x-a.x)*between, y=a.y+(b.y-a.y)*between;
+      const rotation=travelled/68.4*180/Math.PI;
+      frames.push({
+        transform:`translate(${x.toFixed(3)}px,${y.toFixed(3)}px) rotate(${rotation.toFixed(3)}deg) scale(${(1-.12*t).toFixed(4)})`,
+        opacity:t<.82?1:Math.max(0,(1-t)/.18),
+        offset:.43+t*.49
+      });
+    }
+    frames.push({...frames.at(-1),offset:1});
+    return frames;
+  }
+
   async function startIntro({force=false}={}) {
     const intro = byId('footballIntro');
     if (!intro || document.querySelector('.page-section.active')?.id !== 'home') return;
@@ -145,17 +189,19 @@ window.FootballMotion = (() => {
       cleanup();
       return;
     }
-    const duration = 3600;
+    const duration = 3800;
     const logo = intro.querySelector('.intro-logo');
     const print = intro.querySelector('.intro-print');
     const logoWidth = logo.getBoundingClientRect().width;
-    const printWidth = print?.getBoundingClientRect().width ?? innerWidth;
+    const printBounds = print?.getBoundingClientRect();
+    const printWidth = printBounds?.width ?? innerWidth;
     const logoUnits = logo.viewBox?.baseVal?.width || 500;
     const travel = Math.round(Math.min(printWidth * .29, 280) * logoUnits / Math.max(1,logoWidth));
+    const rise = Math.min((printBounds?.height ?? innerHeight)*.22,printWidth*.16,120)*logoUnits/Math.max(1,logoWidth);
     const easeOut = 'cubic-bezier(.22,.63,.36,1)';
     await Promise.all([
       play(intro, [
-        {opacity:1,offset:0},{opacity:1,offset:.72},{opacity:0,offset:1}
+        {opacity:1,offset:0},{opacity:1,offset:.78},{opacity:0,offset:1}
       ], {duration,easing:'ease-in-out'}, 'intro'),
       play(print, [
         {opacity:.35,transform:'scale(.975)',offset:0},
@@ -176,14 +222,7 @@ window.FootballMotion = (() => {
         {transform:'rotate(0deg)',offset:.71},
         {transform:'rotate(0deg)',offset:1}
       ], {duration}, 'intro'),
-      play(intro.querySelector('.intro-ball'), [
-        {transform:'translate(0px,0px) rotate(0deg)',opacity:1,offset:0},
-        {transform:'translate(0px,0px) rotate(0deg)',opacity:1,offset:.43,easing:'ease-out'},
-        {transform:`translate(${travel*.35}px,-115px) rotate(85deg)`,opacity:1,offset:.57,easing:'ease-in-out'},
-        {transform:`translate(${travel*.72}px,-150px) rotate(182deg)`,opacity:1,offset:.70,easing:'ease-in'},
-        {transform:`translate(${travel}px,-104px) rotate(280deg)`,opacity:0,offset:.87},
-        {transform:`translate(${travel}px,-104px) rotate(280deg)`,opacity:0,offset:1}
-      ], {duration}, 'intro')
+      play(intro.querySelector('.intro-ball'), kickFrames(travel,rise), {duration,easing:'linear'}, 'intro')
     ]);
     cleanup();
   }

@@ -72,8 +72,9 @@
   max-width: 55%;
   overflow: visible;
 }
-.intro-boot{transform-origin:375px 481px}
-.intro-ball{transform-origin:490px 785px}
+.intro-boot{transform-box:fill-box;transform-origin:23% 5%}
+.intro-ball{transform-box:fill-box;transform-origin:center}
+.intro-playing .intro-boot,.intro-playing .intro-ball{will-change:transform}
 .intro-wordmark {
   color: #164538;
   font-family: 'Noto Serif TC','PMingLiU',serif;

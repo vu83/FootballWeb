@@ -30,25 +30,24 @@ let roundQuestions=[],answers=new Map(),currentScore=0,activeIndex=-1,questionAn
 let hasGameEntrance=false,roundChanging=false;
 function shuffleArray(a){const b=[...a];for(let i=b.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[b[i],b[k]]=[b[k],b[i]];}return b;}
 function topFunction(){window.scrollTo({top:0,behavior:'auto'});}
-const compactMenu=window.matchMedia('(max-width:900px)');
-function menuIsOpen(){return compactMenu.matches?$('wrapper').classList.contains('toggled'):!$('wrapper').classList.contains('sidebar-closed');}
-function setMenuOpen(open){
-  $('wrapper').classList.toggle('toggled',compactMenu.matches&&open);
-  $('wrapper').classList.toggle('sidebar-closed',!compactMenu.matches&&!open);
-  $('menu-toggle').setAttribute('aria-expanded',String(open));
-  $('menu-toggle').setAttribute('aria-label',open?'收合選單':'展開選單');
-  $('sidebar-wrapper').inert=!open;
-  $('sidebar-wrapper').setAttribute('aria-hidden',String(!open));
-  $('menuBackdrop').hidden=!compactMenu.matches||!open;
-  if(!open&&$('sidebar-wrapper').contains(document.activeElement))$('menu-toggle').focus();
+function revealActiveNav() {
+  const nav=$('primaryNav');
+  const active=nav.querySelector('[aria-current="page"]');
+  if (!active) return;
+  const bounds=nav.getBoundingClientRect(), link=active.getBoundingClientRect();
+  if (link.left<bounds.left) nav.scrollLeft-=bounds.left-link.left+6;
+  else if (link.right>bounds.right) nav.scrollLeft+=link.right-bounds.right+6;
 }
-function closeMenu(){setMenuOpen(false);}
-setMenuOpen(!compactMenu.matches);
-compactMenu.addEventListener('change',()=>setMenuOpen(!compactMenu.matches));
+function syncHeaderLayout() {
+  document.documentElement.style.setProperty('--site-header-height',$('siteHeader').getBoundingClientRect().height+'px');
+  revealActiveNav();
+}
+syncHeaderLayout();
+if ('ResizeObserver' in window) new ResizeObserver(syncHeaderLayout).observe($('siteHeader'));
+else window.addEventListener('resize',syncHeaderLayout,{passive:true});
 async function showPage(id,updateHash=true,options={}) {
   if (!pages[id]) id='home';
   const previous=document.querySelector('.page-section.active')?.id;
-  if (compactMenu.matches && !options.initial) closeMenu();
   const applied=await FootballMotion.navigate(id,()=>{
     document.querySelectorAll('.page-section').forEach(section=>{
       const active=section.id===id;
@@ -57,11 +56,12 @@ async function showPage(id,updateHash=true,options={}) {
       section.inert=!active;
     });
     const navPage=id==='position-details'?'rules':id==='history-details'?'history':id;
-    document.querySelectorAll('#sidebar-wrapper .list-group-item').forEach(link=>{
+    document.querySelectorAll('#primaryNav .primary-link').forEach(link=>{
       const active=link.getAttribute('href')==='#'+navPage;
       link.classList.toggle('active-nav',active);
       if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
     });
+    revealActiveNav();
     $('pageLabel').textContent=pages[id];
     document.title=pages[id]+'｜「足」夠了解？';
     const routeHash=options.routeHash||'#'+id;
@@ -103,7 +103,7 @@ document.addEventListener('click',event=>{
   event.stopImmediatePropagation();
   showPage(href.slice(1));
 },true);
-$('menu-toggle').addEventListener('click',()=>{const open=!menuIsOpen();setMenuOpen(open);if(open&&compactMenu.matches)document.querySelector('#sidebar-wrapper .active-nav')?.focus();});$('menuBackdrop').addEventListener('click',closeMenu);document.addEventListener('keydown',e=>{if(e.key==='Tab'&&compactMenu.matches&&menuIsOpen()){const links=[...document.querySelectorAll('#sidebar-wrapper a')];const first=links[0],last=links.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}if(e.key==='Escape'&&!e.defaultPrevented&&!e.target.closest('.modal')&&menuIsOpen()){closeMenu();$('menu-toggle').focus();}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"],.interactive-zone')){e.preventDefault();e.target.click();}});window.addEventListener('popstate',navigateHash);window.addEventListener('hashchange',navigateHash);$('backToTopBtn').onclick=topFunction;window.addEventListener('scroll',()=>{$('backToTopBtn').style.display=scrollY>400?'block':'none';},{passive:true});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"],.interactive-zone')){e.preventDefault();e.target.click();}});window.addEventListener('popstate',navigateHash);window.addEventListener('hashchange',navigateHash);$('backToTopBtn').onclick=topFunction;window.addEventListener('scroll',()=>{$('backToTopBtn').style.display=scrollY>400?'block':'none';},{passive:true});
 const carousel=bootstrap.Carousel.getOrCreateInstance($('heroCarousel'),{interval:5500,ride:'carousel',pause:false});carousel.cycle();$('heroCarousel').addEventListener('slid.bs.carousel',e=>{document.querySelectorAll('.carousel-dots button').forEach((b,i)=>{b.classList.toggle('active',i===e.to);b.setAttribute('aria-current',i===e.to?'true':'false');});});
 let videoOrigin='',videoSource;let lastVideoTrigger;let videoPlayer,videoApiPromise;
 function loadVideoApi(){if(window.YT?.Player)return Promise.resolve(window.YT);if(videoApiPromise)return videoApiPromise;videoApiPromise=new Promise((resolve,reject)=>{window.onYouTubeIframeAPIReady=()=>resolve(window.YT);const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.onerror=()=>{videoApiPromise=undefined;reject(new Error('YouTube player API unavailable'));};document.head.append(script);});return videoApiPromise;}

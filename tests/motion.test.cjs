@@ -36,12 +36,12 @@ function fixture({reduce=false,api=true,storageBlocked=false}={}) {
   ids.footballIntro.hidden=true;
   ids.pitchWipe.hidden=true;
   const toolbar=new Element('toolbar');
-  const topbar=new Element('topbar',{left:226,top:0,width:1214,height:70});
-  const content=new Element('content',{left:226,top:0,width:1214,height:900});
+  const topbar=new Element('topbar',{left:0,top:0,width:1440,height:86});
+  const content=new Element('content',{left:0,top:86,width:1440,height:900});
   ids['page-content-wrapper']=content;
   const field=new Element('field');
   const ball=new Element('ball',{left:0,top:0,width:72,height:72});
-  ids.pitchWipe.rect={left:226,top:70,width:1214,height:830};
+  ids.pitchWipe.rect={left:0,top:86,width:1440,height:814};
   ids.pitchWipe.selectors={'.pitch-wipe-field':field,'.wipe-ball':ball};
   ids.quizStage.selectors={'.quiz-arch':new Element('arch'),'.deal-ball':new Element('dealBall')};
   ids.gameArea.rect={left:250,top:300,width:800,height:320};
@@ -92,6 +92,20 @@ test('same-page navigation stays immediate',async()=>{
   const f=fixture();
   assert.equal(await f.motion.navigate('home',()=>{}),true);
   assert.equal(f.animations.length,0);
+});
+
+test('the transition fills the page below the measured top navigation at either width',async()=>{
+  for (const [width,headerHeight] of [[1440,86],[390,108]]) {
+    const f=fixture();
+    f.context.innerWidth=width;
+    f.document.querySelector('.topbar').rect={left:0,top:0,width,height:headerHeight};
+    const task=f.motion.navigate('rules',()=>f.setActive('rules'));
+    assert.equal(f.ids.pitchWipe.style.left,'0px');
+    assert.equal(f.ids.pitchWipe.style.top,headerHeight+'px');
+    assert.equal(f.ids.pitchWipe.style.width,width+'px');
+    assert.equal(f.ids.pitchWipe.style.height,(900-headerHeight)+'px');
+    await f.finish();await f.finish();await task;
+  }
 });
 
 test('reduced motion fades on navigation without a pitch sweep',async()=>{
@@ -160,7 +174,7 @@ test('restart gathers cards before a shorter redeal',async()=>{
 for(const storageBlocked of [false,true])test('intro can be skipped and plays once, storage blocked='+storageBlocked,async()=>{
   const f=fixture({storageBlocked});const task=f.motion.startIntro();
   assert.equal(f.ids.footballIntro.hidden,false);assert.equal(f.ids.wrapper.inert,true);
-  assert.equal(f.animations.length,5);assert.ok(f.animations.every(a=>a.options.duration===3600));
+  assert.equal(f.animations.length,5);assert.ok(f.animations.every(a=>a.options.duration===3800));
   f.motion.finishIntro();await f.flush();await task;
   assert.equal(f.ids.footballIntro.hidden,true);assert.equal(f.ids.wrapper.inert,false);
   await f.motion.startIntro();assert.equal(f.animations.length,5);
@@ -170,6 +184,24 @@ test('direct links skip the full-screen intro',async()=>{
   const f=fixture();f.setActive('game');await f.motion.startIntro();
   assert.equal(f.animations.length,0);
   assert.equal(f.ids.footballIntro.hidden,true);
+});
+
+test('the kicked ball keeps moving smoothly through both arcs on small and large frames',async()=>{
+  for (const [width,height,logoWidth] of [[350,600,190],[1040,660,199]]) {
+    const f=fixture();
+    f.ids.footballIntro.selectors['.intro-print'].rect={left:0,top:0,width,height};
+    f.ids.footballIntro.selectors['.intro-logo'].rect.width=logoWidth;
+    const task=f.motion.startIntro();
+    const flight=f.animations.find(a=>a.element.id==='.intro-ball').frames.filter(a=>a.offset>=.43&&a.offset<=.92);
+    const points=flight.map(frame=>frame.transform.match(/translate\(([-\d.]+)px,([-\d.]+)px\)/).slice(1).map(Number));
+    const steps=points.slice(1).map((p,i)=>Math.hypot(p[0]-points[i][0],p[1]-points[i][1]));
+    assert.ok(steps.every(step=>step>0),'no held frames inside the flight');
+    assert.ok(steps.slice(1).every((step,i)=>step/steps[i]>.65&&step/steps[i]<1.2),'no abrupt speed change at an arc join');
+    const vertical=points.slice(1).map((p,i)=>p[1]-points[i][1]);
+    assert.ok(vertical.some(d=>d>0)&&vertical.slice(-12).some(d=>d<0),'the low second arc follows the main flight');
+    assert.ok(points.every(p=>p[0]>=0&&p[0]<=Math.min(width*.29,280)*500/logoWidth+1));
+    f.motion.finishIntro();await f.flush();await task;
+  }
 });
 
 test('replay fades under reduced motion and plays the kick with explicit full motion',async()=>{
