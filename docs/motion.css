@@ -1,0 +1,56 @@
+/* Football motion: the brand kick, a pitch wipe, and the real question cards. */
+[hidden]{display:none!important}
+.motion-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.motion-ball{display:block;width:100%;height:100%;overflow:visible}
+.football-intro{position:fixed;inset:0;z-index:2100;overflow:hidden;isolation:isolate}
+.intro-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;gap:18px;padding:60px 24px}
+.intro-logo{width:clamp(230px,34vw,360px);height:auto;overflow:visible}
+.intro-boot{transform-origin:375px 481px}
+.intro-ball{transform-origin:490px 785px}
+.intro-wordmark{color:#192f4d;font-family:'Noto Serif TC','PMingLiU',serif;font-size:clamp(1.5rem,3vw,2rem);letter-spacing:.1em;text-align:center;margin:0}
+.intro-caption{display:block;font-family:Arial,'Noto Sans TC',sans-serif;letter-spacing:.12em;font-size:.875rem;margin-top:10px;color:#53657a}
+.intro-skip{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(24px,env(safe-area-inset-top));z-index:4;background:#fff;color:#192f4d;border:1px solid #b8c2cc;min-height:44px;padding:8px 18px;font-size:.95rem}
+.intro-skip:hover{background:#eaf0ed}
+.intro-turf{position:absolute;inset:0;z-index:2;transform:translateX(-101%);background:repeating-linear-gradient(90deg,#163e32 0%,#163e32 12.5%,#24533f 12.5%,#24533f 25%);will-change:transform}
+.intro-turf:before,.pitch-wipe-field:before{content:'';position:absolute;inset:7%;border:2px solid #f5efde90;pointer-events:none}
+.intro-turf:after,.pitch-wipe-field:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#f5efde90}
+.intro-center-circle,.wipe-center-circle{position:absolute;top:50%;left:50%;width:min(28vw,230px);aspect-ratio:1;border:2px solid #f5efde90;border-radius:50%;transform:translate(-50%,-50%)}
+body.intro-playing{overflow:hidden}
+.pitch-wipe{position:fixed;z-index:1032;overflow:hidden;pointer-events:none;contain:paint}
+.pitch-wipe-field{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#163e32 0%,#163e32 12.5%,#2c5b44 12.5%,#2c5b44 25%);transform:translateX(-101%);will-change:transform}
+.wipe-ball{position:absolute;left:0;top:50%;width:clamp(40px,6vw,72px);aspect-ratio:1;margin-top:-36px;will-change:transform}
+.wipe-ball:before{content:'';position:absolute;right:80%;top:47%;width:90px;height:2px;background:#f5efde70;box-shadow:-18px -12px 0 #f5efde40,-8px 12px 0 #f5efde40}
+.wipe-ball svg{position:relative;z-index:1}
+.page-section{animation:none}
+.main-content:focus{outline:none!important}
+.quiz-stage{position:relative;padding:52px 24px 24px;isolation:isolate;margin-top:4px}
+.quiz-arch{position:absolute;inset:0;z-index:-1;border:1px solid var(--gold);border-radius:150px 150px 8px 8px;background:radial-gradient(ellipse at 50% 0%,#ba985218,transparent 65%);transform-origin:center top;pointer-events:none}
+.quiz-arch:before{content:'';position:absolute;inset:8px;border:1px solid #ba98523b;border-radius:145px 145px 4px 4px}
+.deal-ball{position:absolute;top:-18px;left:calc(50% - 24px);width:48px;height:48px;background:var(--paper);border:1px solid var(--gold);border-radius:50%;padding:5px;pointer-events:none}
+.quiz-stage.is-preparing .draw-card{visibility:hidden}
+.game-preparing .quiz-toolbar{visibility:hidden}
+.quiz-stage.is-preparing .quiz-arch,.quiz-stage.is-preparing .deal-ball{opacity:0}
+.quiz-stage.is-dealing .draw-card{will-change:transform,opacity;transition:none}
+.quiz-stage.is-dealing .draw-card{pointer-events:none}
+.quiz-stage.is-dealing .draw-card:focus-visible{outline:none!important}
+.quiz-toolbar[aria-busy=true] button{opacity:.65;cursor:wait}
+.quiz-toolbar .round-label{color:var(--lime,#d3e88a)}
+@media(max-width:600px){
+  .intro-inner{padding-block:70px 40px;gap:10px}
+  .intro-logo{width:min(64vw,290px)}
+  .intro-skip{top:18px;right:18px}
+  .quiz-stage{padding:44px 12px 16px}
+  .quiz-arch{border-radius:100px 100px 6px 6px}
+  .quiz-arch:before{inset:5px;border-radius:95px 95px 3px 3px}
+  .wipe-ball{margin-top:-20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .football-intro,.pitch-wipe{display:none!important}
+  .quiz-stage.is-preparing .draw-card{visibility:visible}
+  .quiz-stage.is-preparing .quiz-arch,.quiz-stage.is-preparing .deal-ball{opacity:1}
+  .intro-turf,.pitch-wipe-field,.draw-card{will-change:auto}
+}
+
+.intro-replay{border:1px solid #d3b462;background:transparent;color:#eff4c4;padding:10px 14px;min-height:44px;font-size:.875rem;border-radius:14px 3px 14px 3px;cursor:pointer}
+.intro-replay:hover{background:#145e43;color:#fff}
+@media(max-width:600px){.intro-replay{flex:1 1 140px}}

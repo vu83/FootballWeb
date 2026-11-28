@@ -2,7 +2,45 @@
   data-goatcounter="https://footballweb-vu83.goatcounter.com/count"
   async
   src="https://gc.zgo.at/count.js">
-</script></head><body><a class="skip-link" href="#main-content">跳到主要內容</a><div class="d-flex" id="wrapper">
+</script><link rel="stylesheet" href="motion.css?v=motion-20261128-mucha1"></head><body>
+<svg class="motion-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="football-mark" viewBox="0 0 160 160">
+    <circle cx="80" cy="80" r="72" fill="#192f4d"/>
+    <path fill="#fff" d="M49 31 74 24 74 50 56 64 35 54ZM89 25 112 34 125 52 105 65 87 50ZM127 68 140 88 129 113 108 110 101 85ZM92 119 111 127 99 142 69 142 58 124 71 111ZM28 69 50 80 57 103 42 119 23 107 18 84Z"/>
+  </symbol>
+</defs></svg>
+<div id="footballIntro" class="football-intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
+  <div class="intro-inner">
+    <svg class="intro-logo" viewBox="240 120 500 780" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <image id="brand-avatar" href="assets/motion/brand-avatar.jpg" width="980" height="980"/>
+        <path id="boot-outline" d="M367 469C344 482 325 511 319 537Q313 561 329 578Q342 568 349 581Q342 594 356 601L370 593Q397 613 426 647Q420 665 432 669Q443 669 449 661L458 669Q452 683 465 686Q476 688 481 678L494 683Q495 695 507 692Q518 692 519 682L529 682Q530 696 543 688L553 678Q571 666 565 647Q564 636 551 628L514 610Q484 586 471 537L465 515Q459 497 444 502Q429 505 425 524Q391 528 375 505Q364 490 374 472Z"/>
+        <clipPath id="boot-clip"><use href="#boot-outline"/></clipPath>
+        <clipPath id="avatar-crop"><rect x="240" y="120" width="500" height="780"/></clipPath>
+        <clipPath id="ball-clip"><circle cx="490" cy="785" r="80"/></clipPath>
+        <mask id="question-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="980" height="980">
+          <rect width="980" height="980" fill="#fff"/>
+          <use href="#boot-outline" fill="#000"/>
+          <circle cx="490" cy="785" r="80" fill="#000"/>
+        </mask>
+      </defs>
+      <g class="intro-mark">
+        <use href="#brand-avatar" mask="url(#question-mask)" clip-path="url(#avatar-crop)"/>
+        <g class="intro-boot"><use href="#brand-avatar" clip-path="url(#boot-clip)"/></g>
+        <g class="intro-ball"><use href="#brand-avatar" clip-path="url(#ball-clip)"/></g>
+      </g>
+    </svg>
+    <p id="introTitle" class="intro-wordmark">「足」夠了解？<span class="intro-caption">一起走進足球場</span></p>
+  </div>
+  <div class="intro-turf" aria-hidden="true"><span class="intro-center-circle"></span></div>
+  <button id="skipIntro" class="intro-skip" type="button">跳過動畫</button>
+</div>
+<div id="pitchWipe" class="pitch-wipe" aria-hidden="true" hidden>
+  <div class="pitch-wipe-field"><span class="wipe-center-circle"></span></div>
+  <div class="wipe-ball"><svg class="motion-ball" viewBox="0 0 160 160"><use href="#football-mark"/></svg></div>
+</div>
+<div id="motionStatus" class="visually-hidden" role="status" aria-live="polite"></div>
+<a class="skip-link" href="#main-content">跳到主要內容</a><div class="d-flex" id="wrapper">
   <div class="bg-football-green text-white shadow-lg" id="sidebar-wrapper" aria-label="主要導覽">
     <a class="sidebar-heading" href="#home"><span class="brand-title"><span>「足」夠</span><span>了解？</span></span></a>
     <div class="list-group list-group-flush my-3">
@@ -22,7 +60,7 @@
       </button><span id="pageLabel" class="page-label">首頁</span><a href="#game" class="top-quiz" onclick="showPage('game')">試答一題</a>
     </nav>
  
-    <main class="main-content" id="main-content">
+    <main class="main-content" id="main-content" tabindex="-1">
       
       <section id="home" class="page-section active">
 <div class="home-hero">
@@ -515,9 +553,9 @@
         </div>
       </section>
  
-<section id="game" class="page-section container-fluid p-4" style="display:none"><div class="section-header quiz-header"><img class="quiz-mascot" src="assets/matchday-players.webp" alt="" aria-hidden="true" width="160" height="160"><span class="eyebrow">輪到你判斷</span><h2>足球情境問答</h2></div><p class="section-intro">從下方抽一張卡。每回合 10 題，答對得 10 分；答完會看到原因。</p><div class="quiz-toolbar"><div><span>進度</span><strong id="currentRoundText">0 / 10</strong></div><div><span>積分</span><strong><span id="currentScoreText">0</span> 分</strong></div><button class="btn btn-outline-success" onclick="startNewGameRound()">重新抽題</button></div><progress id="quizProgress" max="10" value="0" aria-label="已回答題數"></progress><div id="gameArea" class="card-fan-container"></div><div id="quizSummary" hidden></div><nav class="quiz-review-links d-flex flex-wrap justify-content-center gap-2 mt-4" aria-label="問答主題複習"><button class="btn btn-outline-success" onclick="showPage('rules')">複習足球規則</button><button class="btn btn-outline-success" onclick="showPage('leagues')">複習五大聯賽</button><button class="btn btn-outline-success" onclick="showPage('history')">複習臺灣足球史</button></nav></section>
+<section id="game" class="page-section container-fluid p-4" style="display:none"><div class="section-header quiz-header"><img class="quiz-mascot" src="assets/matchday-players.webp" alt="" aria-hidden="true" width="160" height="160"><span class="eyebrow">輪到你判斷</span><h2>足球情境問答</h2></div><p class="section-intro">從下方抽一張卡。每回合 10 題，答對得 10 分；答完會看到原因。</p><div class="quiz-toolbar"><div><span class="round-label">本回合 10 題</span><strong id="currentRoundText">0 / 10</strong></div><div><span>積分</span><strong><span id="currentScoreText">0</span> 分</strong></div><button id="restartRound" class="btn btn-outline-success" onclick="startNewGameRound()">重新抽題</button></div><progress id="quizProgress" max="10" value="0" aria-label="已回答題數"></progress><div id="quizStage" class="quiz-stage"><div class="quiz-arch" aria-hidden="true"></div><div class="deal-ball" aria-hidden="true"><svg class="motion-ball" viewBox="0 0 160 160"><use href="#football-mark"/></svg></div><div id="gameArea" class="card-fan-container"></div></div><div id="quizSummary" hidden></div><nav class="quiz-review-links d-flex flex-wrap justify-content-center gap-2 mt-4" aria-label="問答主題複習"><button class="btn btn-outline-success" onclick="showPage('rules')">複習足球規則</button><button class="btn btn-outline-success" onclick="showPage('leagues')">複習五大聯賽</button><button class="btn btn-outline-success" onclick="showPage('history')">複習臺灣足球史</button></nav></section>
  
-    <footer class="site-footer"><span>「足」夠了解？ · 足球推廣畢業專題</span><a class="footer-link" href="#game" onclick="showPage('game')"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i>情境式問答</a></footer></main> </div> </div> <div id="menuBackdrop" hidden></div><button id="backToTopBtn" title="回到頂部"><i class="fa-solid fa-chevron-up"></i></button>
+    <footer class="site-footer"><span>「足」夠了解？ · 足球推廣畢業專題</span><button id="replayIntro" class="intro-replay" type="button" onclick="replayOpening()">重播開場動畫</button><a class="footer-link" href="#game" onclick="showPage('game')"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i>情境式問答</a></footer></main> </div> </div> <div id="menuBackdrop" hidden></div><button id="backToTopBtn" title="回到頂部"><i class="fa-solid fa-chevron-up"></i></button>
  
 <div class="modal fade" id="videoModal" tabindex="-1" aria-labelledby="videoModalTitle">
   <div class="modal-dialog modal-dialog-centered modal-80">
@@ -533,4 +571,4 @@
 </div>
  
 <div class="modal fade" id="questionModal" tabindex="-1" aria-labelledby="questionModalLabel"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 id="questionModalLabel" class="modal-title fs-5">情境式問答</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="稍後作答"></button></div><div class="modal-body p-4"><span id="questionCategory" class="eyebrow"></span><h3 id="questionText" class="mt-3"></h3><div id="optionsContainer" class="quiz-options"><button id="btnOptionA" class="btn btn-outline-success"></button><button id="btnOptionB" class="btn btn-outline-success"></button></div><div id="resultFeedback" hidden aria-live="polite"><h4 id="resultText"></h4><p id="answerExplanation"></p><a id="answerSource" target="_blank" rel="noopener noreferrer">查看相關資料</a></div><button id="nextQuestion" class="btn btn-success mt-3 w-100" hidden>繼續抽題</button></div></div></div></div>
-<script src="assets/bootstrap.bundle.min.js"></script><script src="data.js?v=visual-20261028h"></script><script src="pitch-data.js?v=visual-20261028h"></script><script src="app.js?v=visual-20261028h"></script></body></html>
+<script src="assets/bootstrap.bundle.min.js"></script><script src="data.js?v=visual-20261028h"></script><script src="pitch-data.js?v=visual-20261028h"></script><script src="motion.js?v=motion-20261128-mucha1"></script><script src="app.js?v=motion-20261128-mucha1"></script></body></html>
