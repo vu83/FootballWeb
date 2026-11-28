@@ -45,6 +45,32 @@ test('every diagram and review destination exists in the current website',()=>{
 test('sampling does not mutate the authored choices',()=>{
   const original=JSON.stringify(bank);sample(bank,10,seeded(19));assert.equal(JSON.stringify(bank),original);
 });
+test('every answer has evidence in its actual pre-answer website lesson',()=>{
+  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+  const read=file=>fs.readFileSync(path.join(__dirname,'../docs',file),'utf8');
+  const data=vm.runInNewContext(read('data.js')+';({positionData,historyData})');
+  const pitch=vm.runInNewContext(read('pitch-data.js')+';pitchKnowledge');
+  const notes=Object.fromEntries(vm.runInNewContext('('+read('app.js').match(/const notes=(\[.*?\]);/s)[1]+')'));
+  const plain=s=>s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+  for(const q of bank){
+    assert.ok(q.evidence?.location&&q.evidence.quote,q.id+' missing lesson evidence');
+    assert.ok(['docs/data.js','docs/pitch-data.js','docs/app.js','docs/index.html'].includes(q.evidence.file),q.id+' evidence must precede the quiz');
+    let text;
+    if(q.site.page==='history')text=data.historyData[q.site.era].events.find(e=>e.year===q.site.year).desc;
+    else if(q.site.position)text=data.positionData[q.site.position].desc;
+    else if(q.site.zone)text=pitch[q.site.zone].desc;
+    else if(q.site.note)text=notes[q.site.note];
+    else if(q.site.tab)text=read('index.html').split('id="'+q.site.tab+'" role="tabpanel">')[1].split('</button>')[0];
+    assert.ok(plain(text||'').includes(plain(q.evidence.quote)),q.id+' evidence missing from the linked lesson');
+  }
+});
+test('the browser receives the same bank used by the game',()=>{
+  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+  const context=vm.createContext({window:{}});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../docs/quiz-data.js'),'utf8'),context);
+  assert.equal(context.window.FootballQuizData.length,50);
+  assert.equal(context.window.FootballQuizData[0].id,bank[0].id);
+});
 test('normal mode never times out and first answers alone determine the score',()=>{
   const round=new Round(bank,{random:seeded(17)});
   round.open(0,0);assert.equal(round.timeLeft(100000),Infinity);

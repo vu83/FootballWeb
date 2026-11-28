@@ -242,6 +242,7 @@ test('a fast continue click closes after the modal entrance finishes',()=>{
   const appSource=fs.readFileSync(path.join(__dirname,'../docs/app.js'),'utf8');
   const closeSource=appSource.match(/function closeQuestionModal\(\) \{[\s\S]*?\n\}/)[0];
   const modal=new EventTarget();let shown=true,transitioning=true,closes=0;
+  modal.dataset={};
   modal.classList={contains:()=>shown};
   const instance={hide(){if(!transitioning&&shown){closes++;shown=false;modal.dispatchEvent(new Event('hidden.bs.modal'));}}};
   const context={$:()=>modal,bootstrap:{Modal:{getInstance:()=>instance}}};
