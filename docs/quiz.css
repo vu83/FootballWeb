@@ -1,0 +1,66 @@
+/* Quiz extension: use the site's club colours and the existing botanical deck. */
+.quiz-mode-picker{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:20px 22px;margin:22px 0;background:#f9faed;border:1px solid #92aa77;border-radius:5px 26px 5px 5px}
+.quiz-mode-picker>span{font-weight:700;color:#075438;margin-right:4px}
+.quiz-mode-button{border:1px solid #075438;background:#f9faed;color:#075438;min-height:46px;padding:9px 18px;border-radius:4px;font-size:1rem}
+.quiz-mode-button.is-selected{background:#075438;color:#fffbea;box-shadow:3px 3px 0 #c59d46}
+.quiz-mode-button:disabled{opacity:.6;cursor:wait}
+.quiz-mode-note{width:100%;margin:0;color:#486443;font-size:.9rem;line-height:1.65}
+.quiz-meta-copy{max-width:55rem;font-size:1rem;line-height:1.8;color:#36563c}
+#quizModeLabel{font-size:.875rem;letter-spacing:.03em}
+#quizStatus:not(:empty){padding:10px 0;font-size:.95rem;color:#36563c;min-height:2.5rem}
+#questionModal .modal-dialog{--bs-modal-width:760px;margin:18px auto;max-width:min(760px,calc(100% - 24px));height:calc(100% - 36px)}
+#questionModal .modal-content{max-height:100%;border:2px solid #075438;border-radius:28px 4px 28px 4px;overflow:hidden;background:#f9faed}
+#questionModal .modal-header{flex-shrink:0;gap:14px;background:#e0eab9;padding:15px 22px;border-bottom:1px solid #a8ba84}
+#questionModal .modal-title{font-family:'Noto Serif TC',serif;color:#075438}
+#questionModal .modal-body{padding:22px!important;overflow-y:auto;overscroll-behavior:contain}
+.quiz-modal-footer{flex-shrink:0;padding:12px 22px;border-top:1px solid #a8ba84;background:#f0f3dd}
+.question-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:#7a492f;font-size:.9rem}
+#questionCategory{margin:0;letter-spacing:.02em;font-size:.9rem}
+#questionDifficulty{border:1px solid #a5b67d;border-radius:3px;padding:2px 9px;color:#426135;background:#eef2d7}
+#questionRound{color:#496341;margin:8px 0 0;font-size:.875rem}
+#questionText{font-size:clamp(1.12rem,2vw,1.35rem);line-height:1.8;font-weight:600;color:#173c2c;margin:14px 0 18px;outline:none}
+.quiz-diagram{margin:0 0 18px;padding:9px;background:#e5edcf;border:1px solid #9db67e;border-radius:14px}
+.quiz-diagram svg{display:block;width:100%;max-height:260px;font-family:'Noto Sans TC',sans-serif}
+.quiz-diagram figcaption{font-size:.875rem;line-height:1.6;padding:8px 4px 0;color:#3c583b}
+.question-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+#showQuestionHint{min-height:42px;padding:7px 13px;font-size:.95rem;border:1px solid #9eb77b;background:#edf3d7;color:#315a37;border-radius:4px}
+.quiz-hint{font-size:1rem;line-height:1.75;background:#eef2d7;border-left:3px solid #c59d46;color:#385435;padding:12px 15px;margin:0 0 16px}
+.question-clock{margin-left:auto;display:flex;gap:10px;align-items:center;color:#075438;font-size:.95rem;font-variant-numeric:tabular-nums}
+.question-clock progress{width:90px;margin:0;height:8px;accent-color:#075438}
+.question-clock.is-urgent{color:#974a30}
+.question-clock.is-urgent progress{accent-color:#974a30}
+#optionsContainer{display:grid;gap:10px;margin:16px 0}
+#optionsContainer .quiz-choice{display:flex;align-items:flex-start;gap:12px;text-align:left;min-height:58px;padding:13px 16px;line-height:1.65;border-width:1px;border-radius:4px 14px 4px 4px!important;background:#fffef5}
+#optionsContainer .quiz-choice:not(:disabled):hover{background:#e4edc7;color:#173c2c}
+.choice-letter{display:inline-flex;flex:0 0 27px;width:27px;height:27px;justify-content:center;align-items:center;border:1px solid currentColor;border-radius:50%;font-size:.9rem;font-weight:700;margin-top:1px}
+#optionsContainer .correct-answer{background:#d9ebbf!important;border-color:#075438!important;color:#075438!important;opacity:1}
+#optionsContainer .wrong-answer{background:#f3ded0!important;border-color:#974a30!important;color:#863c25!important;opacity:1}
+#optionsContainer button:disabled{opacity:.72}
+#resultFeedback{margin-top:18px;line-height:1.85;border:1px solid #a9bc84;border-left:4px solid #075438;border-radius:4px;padding:16px;background:#edf3dc}
+#resultFeedback.is-wrong{background:#f4ebdc;border-color:#c4a37f;border-left-color:#974a30}
+#resultText{font-size:1.1rem;font-weight:700;line-height:1.6}
+#answerExplanation{margin-bottom:12px;font-size:1rem}
+#answerSiteLink{margin-bottom:12px}
+#answerSiteLink .btn{font-size:.95rem}
+#answerSource{font-size:.9rem}
+.quiz-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.quiz-breakdown>div{display:flex;flex-direction:column;gap:5px;padding:16px;border:1px solid #a6ba88;background:#eaf0d4;border-radius:4px 16px 4px 4px}
+.quiz-breakdown span,.quiz-breakdown small{font-size:.875rem;line-height:1.6;color:#3a5b3b}
+.quiz-breakdown strong{font-size:1.6rem;font-family:Georgia,serif;color:#075438}
+.quiz-summary-actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.quiz-review-title{font-size:1.2rem;margin:28px 0 14px}
+.quiz-summary details{padding:16px 0;border-bottom:1px solid #afbd95}
+.quiz-summary summary{font-weight:600;line-height:1.8;cursor:pointer;color:#173c2c}
+.quiz-summary details p{font-size:1rem;line-height:1.85;margin:14px 0}
+.quiz-summary .review-topic{font-size:.875rem;color:#7a492f}
+.review-source-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.review-source-links a{font-size:.9rem}
+@media(max-width:600px){
+ .quiz-mode-picker{padding:16px;gap:10px}.quiz-mode-picker>span{width:100%}.quiz-mode-button{flex:1;padding:9px}
+ #questionModal .modal-dialog{margin:9px auto;height:calc(100% - 18px);max-width:calc(100% - 16px)}
+ #questionModal .modal-body{padding:16px!important}#questionModal .modal-header{padding:12px 16px}
+ #questionText{font-size:1.08rem;line-height:1.8}.quiz-diagram{padding:6px}.quiz-diagram svg{max-height:220px}
+ #optionsContainer .quiz-choice{padding:12px;gap:10px;font-size:1rem}
+ .question-clock progress{width:65px}.quiz-breakdown{gap:8px}.quiz-breakdown>div{padding:11px 8px}
+ .quiz-breakdown span{min-height:2.8em}.quiz-summary-actions .btn{flex:1}
+}
