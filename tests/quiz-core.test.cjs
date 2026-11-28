@@ -45,24 +45,50 @@ test('every diagram and review destination exists in the current website',()=>{
 test('sampling does not mutate the authored choices',()=>{
   const original=JSON.stringify(bank);sample(bank,10,seeded(19));assert.equal(JSON.stringify(bank),original);
 });
-test('every answer has evidence in its actual pre-answer website lesson',()=>{
+test('every answer cites supplied narration or an existing website lesson',()=>{
   const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
   const read=file=>fs.readFileSync(path.join(__dirname,'../docs',file),'utf8');
   const data=vm.runInNewContext(read('data.js')+';({positionData,historyData})');
   const pitch=vm.runInNewContext(read('pitch-data.js')+';pitchKnowledge');
   const notes=Object.fromEntries(vm.runInNewContext('('+read('app.js').match(/const notes=(\[.*?\]);/s)[1]+')'));
+  const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../notes/quiz-script-sources.json'),'utf8'));
   const plain=s=>s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
   for(const q of bank){
-    assert.ok(q.evidence?.location&&q.evidence.quote,q.id+' missing lesson evidence');
-    assert.ok(['docs/data.js','docs/pitch-data.js','docs/app.js','docs/index.html'].includes(q.evidence.file),q.id+' evidence must precede the quiz');
-    let text;
-    if(q.site.page==='history')text=data.historyData[q.site.era].events.find(e=>e.year===q.site.year).desc;
-    else if(q.site.position)text=data.positionData[q.site.position].desc;
-    else if(q.site.zone)text=pitch[q.site.zone].desc;
-    else if(q.site.note)text=notes[q.site.note];
-    else if(q.site.tab)text=read('index.html').split('id="'+q.site.tab+'" role="tabpanel">')[1].split('</button>')[0];
-    assert.ok(plain(text||'').includes(plain(q.evidence.quote)),q.id+' evidence missing from the linked lesson');
+    for(const evidence of [q.evidence,...q.alsoEvidence]){
+      assert.ok(evidence?.location&&evidence.quote,q.id+' missing lesson evidence');
+      if(evidence.kind==='script'){
+        const original=catalog.sources.find(s=>s.key===evidence.key);
+        assert.ok(original,q.id+' missing narration record');
+        assert.equal(original.quote,evidence.quote,q.id+' narration quote changed');
+        assert.equal(original.time,evidence.time);
+        assert.equal(original.videoId,evidence.videoId);
+        assert.match(evidence.time,/^\d{2}-\d{2}s$/);
+        assert.ok(read('index.html').includes("'"+evidence.videoId+"'"),q.id+' clip missing from website');
+        continue;
+      }
+      assert.equal(evidence.kind,'site',q.id+' unsupported evidence kind');
+      assert.ok(['docs/data.js','docs/pitch-data.js','docs/app.js','docs/index.html'].includes(evidence.file),q.id+' evidence must precede the quiz');
+      const site=evidence.lesson;let text;
+      if(site.page==='history')text=data.historyData[site.era].events.find(e=>e.year===site.year).desc;
+      else if(site.position)text=data.positionData[site.position].desc;
+      else if(site.zone)text=pitch[site.zone].desc;
+      else if(site.note)text=notes[site.note];
+      else if(site.tab)text=read('index.html').split('id="'+site.tab+'" role="tabpanel">')[1].split('</button>')[0];
+      assert.ok(plain(text||'').includes(plain(evidence.quote)),q.id+' evidence missing from the linked lesson');
+    }
+    if(q.site.videoId){
+      assert.match(q.site.videoId,/^[\w-]{11}$/);
+      assert.ok(read('index.html').includes("openVideoModal('"+q.site.videoTitle+"', '"+q.site.videoId+"')"),q.id+' clip title mismatch');
+    }
   }
+});
+test('the question sources cover all seventeen complete rule scripts and six league scripts',()=>{
+  const rules=new Set(),leagues=new Set();
+  for(const q of bank)for(const e of [q.evidence,...q.alsoEvidence])if(e.kind==='script'){
+    (e.file==='足球規則腳本.docx'?rules:leagues).add(e.section);
+  }
+  assert.deepEqual([...rules].sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i+1));
+  assert.deepEqual([...leagues].sort((a,b)=>a-b),[1,2,3,4,5,6]);
 });
 test('the browser receives the same bank used by the game',()=>{
   const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');

@@ -105,7 +105,7 @@
   }
   function siteButton(q){
     const button=document.createElement('button');
-    button.type='button';button.className='btn btn-outline-success';button.textContent='回網站看這個主題';
+    button.type='button';button.className='btn btn-outline-success';button.textContent=q.site.videoId?'複習對應影片':'回網站看這個主題';
     button.onclick=()=>{destination=q.site;root.closeQuestionModal();};
     return button;
   }
@@ -137,6 +137,13 @@
     if(result.timeout)announce('這題時間到，已記錄為零分。可以慢慢閱讀解析。');
   }
   function goToSite(site){
+    if(site.videoId)return root.showPage(site.page,true,{afterTransition(){
+      if(site.page==='leagues'&&site.tab){
+        const tab=document.querySelector(`[data-bs-target="#${site.tab}"]`);
+        if(tab)bootstrap.Tab.getOrCreateInstance(tab).show();
+      }
+      root.openVideoModal(site.videoTitle,site.videoId);
+    }});
     if(site.page==='history')return root.showHistoryDetails(site.era,true,{afterShow(){
       const button=[...$('histYearList').querySelectorAll('button')].find(b=>b.textContent===site.year);
       button?.click();
