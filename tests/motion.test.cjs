@@ -14,7 +14,7 @@ function fixture({reduce=false,api=true,storageBlocked=false}={}) {
   const classes=()=>({items:new Set(),add(...xs){xs.forEach(x=>this.items.add(x));},remove(...xs){xs.forEach(x=>this.items.delete(x));},contains(x){return this.items.has(x);}});
   class Element {
     constructor(id,rect={left:0,top:0,width:100,height:150}) {
-      this.id=id;this.rect=rect;this.style={};this.attrs={};this.hidden=false;this.inert=false;this.disabled=false;this.classList=classes();this.listeners={};this.children=[];this.selectors={};
+      this.id=id;this.rect=rect;this.style={setProperty(k,v){this[k]=v;},removeProperty(k){delete this[k];}};this.attrs={};this.hidden=false;this.inert=false;this.disabled=false;this.classList=classes();this.listeners={};this.children=[];this.selectors={};
     }
     animate(frames,options) {
       let resolve;
@@ -31,7 +31,8 @@ function fixture({reduce=false,api=true,storageBlocked=false}={}) {
     focus(){document.activeElement=this;}
   }
   if(!api)Element.prototype.animate=undefined;
-  const ids=Object.fromEntries(['footballIntro','wrapper','backToTopBtn','skipIntro','main-content','pitchWipe','quizStage','gameArea','restartRound','motionStatus'].map(id=>[id,new Element(id)]));
+  const ids=Object.fromEntries(['footballIntro','wrapper','backToTopBtn','skipIntro','main-content','pitchWipe','quizStage','gameArea','restartRound','motionStatus','motionMode'].map(id=>[id,new Element(id)]));
+  ids.motionMode.options=[{textContent:'跟隨系統'}];
   ids.footballIntro.hidden=true;
   ids.pitchWipe.hidden=true;
   const toolbar=new Element('toolbar');
@@ -47,16 +48,17 @@ function fixture({reduce=false,api=true,storageBlocked=false}={}) {
   ids.gameArea.children=Array.from({length:10},(_,i)=>new Element('card'+i,{left:250+(i%5)*160,top:300+Math.floor(i/5)*165,width:140,height:150}));
   for(const q of ['.intro-logo','.intro-mark','.intro-boot','.intro-ball','.intro-inner','.intro-turf'])ids.footballIntro.selectors[q]=new Element(q,{left:0,top:0,width:360,height:360});
   let active='home';
-  const document={body:new Element('body'),activeElement:null,hidden:false,getElementById:id=>ids[id],querySelector:q=>q==='.page-section.active'?{id:active}:q==='.quiz-toolbar'?toolbar:q==='.topbar'?topbar:q==='#page-content-wrapper'?content:undefined,addEventListener(k,fn){events[k]=fn;},removeEventListener(k){delete events[k];}};
+  const styles=new Set();
+  const document={head:{append:style=>styles.add(style)},createElement:()=>({textContent:'',remove(){styles.delete(this);}}),body:new Element('body'),activeElement:null,hidden:false,getElementById:id=>ids[id],querySelector:q=>q==='.page-section.active'?{id:active}:q==='.quiz-toolbar'?toolbar:q==='.topbar'?topbar:q==='#page-content-wrapper'?content:undefined,addEventListener(k,fn){events[k]=fn;},removeEventListener(k){delete events[k];}};
   document.activeElement=document.body;
   const media={matches:reduce,addEventListener(k,fn){mediaEvents[k]=fn;}};
   const sessionStorage={getItem(k){if(storageBlocked)throw Error('blocked');return storage.get(k);},setItem(k,v){if(storageBlocked)throw Error('blocked');storage.set(k,v);}};
   const window={addEventListener(k,fn){events['window:'+k]=fn;}};
-  const context={document,window,Element,matchMedia:()=>media,sessionStorage,innerWidth:1440,innerHeight:900,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:()=>1,clearTimeout(){},console};
+  const context={document,window,Element,localStorage:sessionStorage,matchMedia:()=>media,sessionStorage,innerWidth:1440,innerHeight:900,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:()=>1,clearTimeout(){},console};
   vm.runInNewContext(source,context);
   const flush=async()=>{for(let i=0;i<16;i++)await Promise.resolve();};
   const finish=async()=>{animations.filter(a=>!a.done).forEach(a=>a.finish());await flush();};
-  return {motion:window.FootballMotion,ids,animations,events,media,mediaEvents,document,storage,setActive:id=>active=id,get active(){return active;},flush,finish};
+  return {motion:window.FootballMotion,ids,animations,events,media,mediaEvents,document,storage,styles,context,setActive:id=>active=id,get active(){return active;},flush,finish};
 }
 
 test('rapid navigation commits only the latest destination while fully covered',async()=>{
@@ -86,12 +88,36 @@ test('a new choice during reveal replaces pending choices and releases navigatio
   assert.equal(f.ids['main-content'].attrs['aria-busy'],undefined);
 });
 
-for(const mode of ['same page','reduced motion','no animation API'])test(mode+' navigates immediately',async()=>{
-  const f=fixture({reduce:mode==='reduced motion',api:mode!=='no animation API'});
-  const target=mode==='same page'?'home':'game';
-  assert.equal(await f.motion.navigate(target,()=>f.setActive(target)),true);
-  assert.equal(f.active,target);
+test('same-page navigation stays immediate',async()=>{
+  const f=fixture();
+  assert.equal(await f.motion.navigate('home',()=>{}),true);
   assert.equal(f.animations.length,0);
+});
+
+test('reduced motion fades on navigation without a pitch sweep',async()=>{
+  const f=fixture({reduce:true});
+  const navigation=f.motion.navigate('rules',()=>f.setActive('rules'));
+  assert.equal(f.active,'rules');
+  assert.equal(f.ids.pitchWipe.hidden,true);
+  assert.equal(f.animations.length,1);
+  assert.ok(f.animations[0].frames.every(frame=>frame.transform===undefined));
+  await f.finish();
+  assert.equal(await navigation,true);
+});
+
+test('navigation uses CSS keyframes when the native animation API is absent',async()=>{
+  const f=fixture({api:false});
+  const navigation=f.motion.navigate('rules',()=>f.setActive('rules'));
+  assert.equal(f.ids.pitchWipe.hidden,false);
+  assert.equal(f.styles.size,2);
+  assert.ok([...f.styles].some(style=>style.textContent.includes('translateX(-101%)')));
+  f.events['window:pagehide']();
+  await f.flush();
+  assert.equal(f.active,'rules');
+  f.events['window:pagehide']();
+  await f.flush();
+  assert.equal(await navigation,true);
+  assert.equal(f.styles.size,0);
 });
 
 test('initial deal uses ten actual cards, 50ms spacing, and unlocks after the last card',async()=>{
@@ -113,7 +139,9 @@ test('leaving or resizing during a deal settles cards and cancels stale cleanup'
   await f.flush();
   assert.equal(f.motion.gameBusy,true);
   assert.equal(f.ids.restartRound.disabled,true);
-  f.events['window:resize']();await f.flush();await Promise.all([old,next]);
+  f.context.innerHeight=820;f.events['window:resize']();
+  assert.equal(f.motion.gameBusy,true);
+  f.context.innerWidth=390;f.events['window:resize']();await f.flush();await Promise.all([old,next]);
   assert.equal(f.motion.gameBusy,false);assert.equal(f.ids.gameArea.inert,false);
   assert.equal(f.ids.quizStage.classList.contains('is-dealing'),false);
 });
@@ -138,11 +166,38 @@ for(const storageBlocked of [false,true])test('intro can be skipped and plays on
   await f.motion.startIntro();assert.equal(f.animations.length,5);
 });
 
-test('deep links and reduced motion skip the full-screen intro',async()=>{
-  for(const [reduce,active] of [[false,'game'],[true,'home']]){
-    const f=fixture({reduce});f.setActive(active);await f.motion.startIntro();
-    assert.equal(f.animations.length,0);assert.equal(f.ids.footballIntro.hidden,true);
-  }
+test('direct links skip the full-screen intro',async()=>{
+  const f=fixture();f.setActive('game');await f.motion.startIntro();
+  assert.equal(f.animations.length,0);
+  assert.equal(f.ids.footballIntro.hidden,true);
+});
+
+test('replay fades under reduced motion and plays the kick with explicit full motion',async()=>{
+  const f=fixture({reduce:true});
+  const first=f.motion.startIntro();
+  await f.finish();await first;
+  const replay=f.motion.startIntro({force:true});
+  assert.equal(f.ids.footballIntro.hidden,false);
+  assert.equal(f.animations.length,2);
+  assert.ok(f.animations[1].frames.every(frame=>frame.transform===undefined));
+  await f.finish();await replay;
+  f.ids.motionMode.listeners.change({target:{value:'full'}});
+  const fullReplay=f.motion.startIntro({force:true});
+  assert.equal(f.animations.length,7);
+  assert.ok(f.animations.some(animation=>animation.element.id==='.intro-boot'));
+  await f.finish();await fullReplay;
+  assert.equal(f.ids.wrapper.inert,false);
+});
+
+test('ten cards fade into their positions under reduced motion',async()=>{
+  const f=fixture({reduce:true});
+  const deal=f.motion.dealCards();
+  const cards=f.animations.filter(a=>a.element.id.startsWith('card'));
+  assert.equal(cards.length,10);
+  assert.ok(cards.every(a=>a.frames.every(frame=>frame.transform===undefined)));
+  assert.ok(cards[9].options.delay>cards[0].options.delay);
+  await f.finish();await deal;
+  assert.equal(f.ids.gameArea.inert,false);
 });
 
 test('preference changes finish in-progress animation and restore input',async()=>{

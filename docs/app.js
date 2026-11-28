@@ -66,15 +66,15 @@ async function showPage(id,updateHash=true,options={}) {
     document.title=pages[id]+'｜「足」夠了解？';
     const routeHash=options.routeHash||'#'+id;
     if (updateHash && location.hash!==routeHash) history.pushState(null,'',routeHash);
-    if (options.scroll!==false && (previous!==id || options.initial)) topFunction();
+    if (options.scroll!==false && (previous!==id || options.initial || options.forceTop)) topFunction();
     if (id==='game') {
       if (!roundQuestions.length) resetGameRound();
-      const preparing=!hasGameEntrance&&!FootballMotion.reduced();
+      const preparing=!hasGameEntrance;
       $('quizStage').classList.toggle('is-preparing',preparing);
       $('game').classList.toggle('game-preparing',preparing);
     }
     options.afterShow?.();
-  },{immediate:!!options.initial});
+  },{immediate:!!(options.initial || options.immediate)});
   if (!applied || document.querySelector('.page-section.active')?.id!==id) return;
   options.afterTransition?.();
   if (id!=='home' && options.focus!==false && !options.initial) document.querySelector('#'+id+' h2')?.focus({preventScroll:true});
@@ -154,4 +154,7 @@ const modelContext=document.modelContext;
 if(modelContext?.registerTool){const lifecycle=new AbortController();const register=tool=>{try{Promise.resolve(modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{});}catch{}};register({name:'read_football_quiz',title:'查看足球問答進度',description:'Read the active round and question without answering it.',annotations:{readOnlyHint:true,untrustedContentHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false},execute(){return{answered:answers.size,score:currentScore,currentQuestion:activeIndex>=0?{question:roundQuestions[activeIndex].q,options:roundQuestions[activeIndex].opts}:null};}});register({name:'answer_football_quiz',title:'回答目前的足球問題',description:'Submit option 0 or 1 for the currently open question; updates the same feedback and score as the visible buttons.',annotations:{readOnlyHint:false,untrustedContentHint:false},inputSchema:{type:'object',properties:{option:{type:'integer',enum:[0,1]}},required:['option'],additionalProperties:false},execute(input){if(!input||!Number.isInteger(input.option)||![0,1].includes(input.option))throw new Error('option must be 0 or 1');if(activeIndex<0||questionAnswered)throw new Error('Open an unanswered question first');checkAnswer(input.option);return{answered:answers.size,score:currentScore,feedback:$('resultText').textContent,explanation:$('answerExplanation').textContent};}});window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});}
 
 // Explicit replay keeps the once-per-visit entrance easy to review.
-async function replayOpening(){await showPage('home',true,{focus:false});await FootballMotion.startIntro({force:true});}
+async function replayOpening() {
+  await showPage('home',true,{focus:false,forceTop:true,immediate:true});
+  await FootballMotion.startIntro({force:true});
+}

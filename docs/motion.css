@@ -45,12 +45,12 @@ body.intro-playing{overflow:hidden}
   .wipe-ball{margin-top:-20px}
 }
 @media(prefers-reduced-motion:reduce){
-  .football-intro,.pitch-wipe{display:none!important}
-  .quiz-stage.is-preparing .draw-card{visibility:visible}
-  .quiz-stage.is-preparing .quiz-arch,.quiz-stage.is-preparing .deal-ball{opacity:1}
   .intro-turf,.pitch-wipe-field,.draw-card{will-change:auto}
 }
 
 .intro-replay{border:1px solid #d3b462;background:transparent;color:#eff4c4;padding:10px 14px;min-height:44px;font-size:.875rem;border-radius:14px 3px 14px 3px;cursor:pointer}
 .intro-replay:hover{background:#145e43;color:#fff}
 @media(max-width:600px){.intro-replay{flex:1 1 140px}}
+
+.motion-settings{display:inline-flex;align-items:center;gap:8px;color:#eff4c4;font-size:.875rem}
+.motion-settings select{min-height:44px;padding:8px 26px 8px 10px;border:1px solid #d3b462;border-radius:8px;color:#eff4c4;background:#064a32}
