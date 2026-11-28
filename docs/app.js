@@ -121,7 +121,10 @@ function closeQuestionModal() {
   element.addEventListener('hidden.bs.modal',()=>element.removeEventListener('shown.bs.modal',hide),{once:true});
   hide();
 }
-function resetGameRound(){closeQuestionModal();roundQuestions=shuffleArray(questionBank).slice(0,10);answers=new Map();currentScore=0;activeIndex=-1;questionAnswered=false;$('quizSummary').hidden=true;$('quizSummary').replaceChildren();renderCards();updateScoreBoard();}
+let questionClosing=false;
+let queuedQuestion=null;
+
+function resetGameRound(){queuedQuestion=null;closeQuestionModal();FootballMotion.clearAnswer();roundQuestions=shuffleArray(questionBank).slice(0,10);answers=new Map();currentScore=0;activeIndex=-1;questionAnswered=false;$('quizSummary').hidden=true;$('quizSummary').replaceChildren();renderCards();updateScoreBoard();}
 async function startNewGameRound() {
   if (roundChanging || FootballMotion.gameBusy) return;
   roundChanging=true;
@@ -136,10 +139,53 @@ async function startNewGameRound() {
 }
 function updateScoreBoard(){$('currentRoundText').textContent=answers.size+' / 10';$('currentScoreText').textContent=currentScore;$('quizProgress').value=answers.size;}
 function renderCards(){const container=$('gameArea');container.replaceChildren();roundQuestions.forEach((q,i)=>{const b=document.createElement('button');const answered=answers.has(i);b.className='draw-card'+(answered?(answers.get(i)===q.ans?' correct':' incorrect'):'');b.disabled=answered;b.setAttribute('aria-label',answered?'第 '+(i+1)+' 張：已作答':'抽第 '+(i+1)+' 張題卡');b.innerHTML='<span class="card-number">'+String(i+1).padStart(2,'0')+'</span><span class="card-ball" aria-hidden="true">'+(answered?(answers.get(i)===q.ans?'✓':'○'):'<i class="fa-solid fa-futbol" aria-hidden="true"></i>')+'</span><span class="card-caption">'+(answered?'已作答':'抽一題')+'</span>';b.onclick=()=>setupQuestionModal(q,i);container.append(b);});}
-function setupQuestionModal(q,i){if(answers.has(i)||FootballMotion.gameBusy||roundChanging)return;activeIndex=i;questionAnswered=false;$('questionCategory').textContent=q.category+' · 第 '+(answers.size+1)+' 題';$('questionText').textContent=q.q;$('resultFeedback').hidden=true;$('nextQuestion').hidden=true;['btnOptionA','btnOptionB'].forEach((id,k)=>{const b=$(id);b.textContent=(k?'B. ':'A. ')+q.opts[k];b.disabled=false;b.className='btn btn-outline-success';b.onclick=()=>checkAnswer(k);});bootstrap.Modal.getOrCreateInstance($('questionModal')).show();}
-function checkAnswer(selected){if(questionAnswered||activeIndex<0||answers.has(activeIndex))return;if(selected!==0&&selected!==1)return;const q=roundQuestions[activeIndex];questionAnswered=true;answers.set(activeIndex,selected);const correct=selected===q.ans;if(correct)currentScore+=10;['btnOptionA','btnOptionB'].forEach((id,k)=>{const b=$(id);b.disabled=true;if(k===q.ans)b.classList.add('correct-answer');if(k===selected&&!correct)b.classList.add('wrong-answer');});$('resultText').textContent=correct?'答對了 · +10 分':'再看一次這個判斷';$('answerExplanation').textContent=q.explain;$('answerSource').href=q.source;$('resultFeedback').classList.toggle('is-wrong',!correct);$('resultFeedback').hidden=false;$('nextQuestion').hidden=false;$('nextQuestion').textContent=answers.size===10?'查看這回合結果':'繼續抽題';updateScoreBoard();renderCards();}
-$('nextQuestion').onclick=closeQuestionModal;$('questionModal').addEventListener('hidden.bs.modal',()=>{activeIndex=-1;if(answers.size===10)showFinalScore();else document.querySelector('.draw-card:not(:disabled)')?.focus();});
-function showFinalScore(){const summary=$('quizSummary');summary.hidden=false;summary.className='quiz-summary';const title=currentScore>=90?'規則判斷很熟練':currentScore>=60?'掌握了不少足球知識':'再看一次，慢慢熟悉';summary.innerHTML='<span class="eyebrow">回合完成</span><h3>'+title+'</h3><div class="score-large">'+currentScore+' <small>分 / 100</small></div><p>答對 '+currentScore/10+' 題，共 10 題。展開下方題目，複習剛剛的判斷。</p>'+roundQuestions.map((q,i)=>'<details><summary>'+(answers.get(i)===q.ans?'✓ 答對':'○ 待複習')+' · '+escapeHtml(q.q)+'</summary><p><strong>正確答案：</strong>'+escapeHtml(q.opts[q.ans])+'</p><p>'+escapeHtml(q.explain)+'</p><a href="'+q.source+'" target="_blank" rel="noopener noreferrer">查看相關資料</a></details>').join('')+'<button class="btn btn-success mt-3" onclick="startNewGameRound()">再玩一次</button>';summary.scrollIntoView({behavior:'auto',block:'start'});}
+function setupQuestionModal(q,i){
+  if (answers.has(i) || FootballMotion.gameBusy || roundChanging) return;
+  if (questionClosing) {
+    queuedQuestion={q,i};
+    return;
+  }
+  activeIndex=i;questionAnswered=false;$('questionCategory').textContent=q.category+' · 第 '+(answers.size+1)+' 題';$('questionText').textContent=q.q;$('resultFeedback').hidden=true;FootballMotion.clearAnswer();$('nextQuestion').hidden=true;['btnOptionA','btnOptionB'].forEach((id,k)=>{const b=$(id);b.textContent=(k?'B. ':'A. ')+q.opts[k];b.disabled=false;b.className='btn btn-outline-success';b.onclick=()=>checkAnswer(k);});bootstrap.Modal.getOrCreateInstance($('questionModal')).show();}
+function checkAnswer(selected){if(questionAnswered||activeIndex<0||answers.has(activeIndex))return;if(selected!==0&&selected!==1)return;const q=roundQuestions[activeIndex];questionAnswered=true;answers.set(activeIndex,selected);const correct=selected===q.ans;if(correct)currentScore+=10;['btnOptionA','btnOptionB'].forEach((id,k)=>{const b=$(id);b.disabled=true;if(k===q.ans)b.classList.add('correct-answer');if(k===selected&&!correct)b.classList.add('wrong-answer');});$('resultText').textContent=correct?'答對了 · +10 分':'再看一次這個判斷';$('answerExplanation').textContent=q.explain;$('answerSource').href=q.source;$('resultFeedback').classList.toggle('is-wrong',!correct);$('resultFeedback').hidden=false;$('nextQuestion').hidden=false;$('nextQuestion').textContent=answers.size===10?'查看這回合結果':'繼續抽題';updateScoreBoard();renderCards();FootballMotion.showAnswer(correct);}
+$('nextQuestion').onclick=closeQuestionModal;
+$('questionModal').addEventListener('hide.bs.modal',()=>{questionClosing=true;});
+$('questionModal').addEventListener('hidden.bs.modal',()=>{
+  FootballMotion.clearAnswer();
+  questionClosing=false;
+  activeIndex=-1;
+  const next=queuedQuestion;
+  queuedQuestion=null;
+  if (!$('game').classList.contains('active')) return;
+  if (answers.size===10) showFinalScore();
+  else if (next && roundQuestions[next.i]===next.q) setupQuestionModal(next.q,next.i);
+  else document.querySelector('.draw-card:not(:disabled)')?.focus();
+});
+function showFinalScore() {
+  const summary=$('quizSummary');
+  if (!summary.hidden) return;
+  const title=currentScore>=90?'規則判斷很熟練':currentScore>=60?'掌握了不少足球知識':'再看一次，慢慢熟悉';
+  summary.className='quiz-summary';
+  summary.innerHTML=`
+    <div class="quiz-award">
+      <span class="quiz-award-petals" aria-hidden="true">${'<span></span>'.repeat(12)}</span>
+      <span class="quiz-award-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span>
+      <span class="eyebrow">十題完賽</span>
+    </div>
+    <h3>${title}</h3>
+    <div class="score-large">${currentScore} <small>分 / 100</small></div>
+    <p>答對 ${currentScore/10} 題，共 10 題。展開下方題目，複習剛剛的判斷。</p>
+    ${roundQuestions.map((q,i)=>`<details>
+      <summary>${answers.get(i)===q.ans?'✓ 答對':'○ 待複習'} · ${escapeHtml(q.q)}</summary>
+      <p><strong>正確答案：</strong>${escapeHtml(q.opts[q.ans])}</p>
+      <p>${escapeHtml(q.explain)}</p>
+      <a href="${q.source}" target="_blank" rel="noopener noreferrer">查看相關資料</a>
+    </details>`).join('')}
+    <button class="btn btn-success mt-3" onclick="startNewGameRound()">再玩一次</button>`;
+  summary.hidden=false;
+  summary.scrollIntoView({behavior:'auto',block:'start'});
+  FootballMotion.celebrate(summary.querySelector('.quiz-award'));
+}
+
 let selectedPitchZone='center-circle';
 function initPitchMap(){const zones=document.querySelectorAll('.interactive-zone');zones.forEach(zone=>{const id=zone.dataset.zone,data=pitchKnowledge[id];if(!data)return;zone.setAttribute('tabindex','0');zone.setAttribute('role','button');zone.setAttribute('aria-label',data.title);zone.onclick=()=>showPitchInfo(id);});const controls=document.createElement('div');controls.className='pitch-labels';Object.entries(pitchKnowledge).forEach(([id,data])=>{const b=document.createElement('button');b.textContent=data.title.split(' (')[0];b.dataset.zone=id;b.onclick=()=>showPitchInfo(id);controls.append(b);});document.querySelector('.pitch-container').after(controls);showPitchInfo('center-circle');}
 function showPitchInfo(id){const data=pitchKnowledge[id];if(!data)return;selectedPitchZone=id;document.querySelectorAll('.interactive-zone,.pitch-labels button').forEach(z=>{const selected=z.dataset.zone===id;z.classList.toggle('active-zone',selected);z.setAttribute('aria-pressed',String(selected));});const info=$('pitchInfoCard');info.setAttribute('aria-live','polite');info.innerHTML='<span class="eyebrow">球場圖鑑</span><h4>'+escapeHtml(data.title)+'</h4><p>'+escapeHtml(data.desc)+'</p>';if(data.isPosition){const b=document.createElement('button');b.className='btn btn-outline-success mt-2';b.textContent='查看球員位置介紹';b.onclick=()=>showPositionDetails(id);info.append(b);}const videos=document.createElement('div');videos.className='d-flex flex-wrap gap-2 mt-3';data.relatedVideos?.forEach(v=>{if(v.id==='YOUR_YOUTUBE_ID'){const p=document.createElement('span');p.className='planned-video';p.textContent=v.title+' · 影片準備中';videos.append(p);}else{const b=document.createElement('button');b.className='btn btn-dark btn-sm';b.textContent='播放 '+v.title;b.onclick=()=>openVideoModal(v.title,v.id);videos.append(b);}});info.append(videos);}

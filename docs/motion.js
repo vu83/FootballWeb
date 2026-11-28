@@ -6,7 +6,7 @@ window.FootballMotion = (() => {
   const byId = id => document.getElementById(id);
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const scopes = new Map();
-  const introKey = 'football-intro-mucha-20261128-v1';
+  const introKey = 'football-intro-mucha-20261128-v2';
   const modeKey = 'football-motion-mode';
   let motionMode = 'system';
   try {
@@ -25,11 +25,12 @@ window.FootballMotion = (() => {
   function cssAnimation(element, frames, {duration, delay=0, easing='linear'}) {
     const name = 'football-motion-' + (++nextKeyframe);
     const stylesheet = document.createElement('style');
-    const keyframes = frames.map(({offset, transform, opacity}, index) => {
+    const keyframes = frames.map(({offset, transform, opacity, easing}, index) => {
       const percent = (offset ?? index / (frames.length - 1)) * 100;
       const movement = transform === undefined ? '' : 'transform:' + transform + ';';
       const visibility = opacity === undefined ? '' : 'opacity:' + opacity + ';';
-      return percent + '%{' + movement + visibility + '}';
+      const timing = easing === undefined ? '' : 'animation-timing-function:' + easing + ';';
+      return percent + '%{' + movement + visibility + timing + '}';
     }).join('');
     stylesheet.textContent = '@keyframes ' + name + '{' + keyframes + '}';
     document.head.append(stylesheet);
@@ -115,7 +116,7 @@ window.FootballMotion = (() => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); finishIntro(); }
       if (event.key === 'Tab') { event.preventDefault(); skip.focus({preventScroll:true}); }
     };
-    const watchdog = setTimeout(finishIntro, 3000);
+    const watchdog = setTimeout(finishIntro, 4700);
     const cleanup = () => {
       if (introCleanup !== cleanup) return;
       introCleanup = null;
@@ -144,43 +145,45 @@ window.FootballMotion = (() => {
       cleanup();
       return;
     }
-    const duration = 2300;
+    const duration = 3600;
     const logo = intro.querySelector('.intro-logo');
-    const logoUnits = logo.viewBox?.baseVal?.width || 980;
-    const exit = Math.round((innerWidth / 2 + 280) * logoUnits / logo.getBoundingClientRect().width);
+    const print = intro.querySelector('.intro-print');
+    const logoWidth = logo.getBoundingClientRect().width;
+    const printWidth = print?.getBoundingClientRect().width ?? innerWidth;
+    const logoUnits = logo.viewBox?.baseVal?.width || 500;
+    const travel = Math.round(Math.min(printWidth * .29, 280) * logoUnits / Math.max(1,logoWidth));
+    const easeOut = 'cubic-bezier(.22,.63,.36,1)';
     await Promise.all([
+      play(intro, [
+        {opacity:1,offset:0},{opacity:1,offset:.72},{opacity:0,offset:1}
+      ], {duration,easing:'ease-in-out'}, 'intro'),
+      play(print, [
+        {opacity:.35,transform:'scale(.975)',offset:0},
+        {opacity:1,transform:'scale(1)',offset:.21},
+        {opacity:1,transform:'scale(1)',offset:1}
+      ], {duration,easing:easeOut}, 'intro'),
       play(intro.querySelector('.intro-mark'), [
-        {opacity:0,transform:'translateY(10px)',offset:0},
-        {opacity:1,transform:'translateY(0)',offset:.13},
+        {opacity:0,transform:'translateY(16px)',offset:0},
+        {opacity:1,transform:'translateY(0)',offset:.16},
         {opacity:1,transform:'translateY(0)',offset:1}
-      ], {duration,easing:'ease-out'}, 'intro'),
+      ], {duration,easing:'linear'}, 'intro'),
       play(intro.querySelector('.intro-boot'), [
         {transform:'rotate(0deg)',offset:0},
-        {transform:'rotate(0deg)',offset:.18},
-        {transform:'rotate(-15deg)',offset:.29},
-        {transform:'rotate(18deg)',offset:.43},
-        {transform:'rotate(25deg)',offset:.49},
-        {transform:'rotate(0deg)',offset:.68},
+        {transform:'rotate(0deg)',offset:.18,easing:'ease-in-out'},
+        {transform:'rotate(-14deg)',offset:.32,easing:'cubic-bezier(.58,0,.68,1)'},
+        {transform:'rotate(22deg)',offset:.44,easing:easeOut},
+        {transform:'rotate(9deg)',offset:.57,easing:'ease-out'},
+        {transform:'rotate(0deg)',offset:.71},
         {transform:'rotate(0deg)',offset:1}
-      ], {duration,easing:'ease-in-out'}, 'intro'),
+      ], {duration}, 'intro'),
       play(intro.querySelector('.intro-ball'), [
         {transform:'translate(0px,0px) rotate(0deg)',opacity:1,offset:0},
-        {transform:'translate(0px,0px) rotate(0deg)',opacity:1,offset:.43},
-        {transform:`translate(${exit*.12}px,-60px) rotate(95deg)`,opacity:1,offset:.53},
-        {transform:`translate(${exit*.46}px,-100px) rotate(340deg)`,opacity:1,offset:.66},
-        {transform:`translate(${exit}px,-70px) rotate(760deg)`,opacity:1,offset:.82},
-        {transform:`translate(${exit}px,-70px) rotate(760deg)`,opacity:0,offset:1}
-      ], {duration,easing:'linear'}, 'intro'),
-      play(intro.querySelector('.intro-inner'), [
-        {opacity:1,offset:0},{opacity:1,offset:.7},{opacity:0,offset:.73},{opacity:0,offset:1}
-      ], {duration}, 'intro'),
-      play(intro.querySelector('.intro-turf'), [
-        {transform:'translateX(-101%)',offset:0},
-        {transform:'translateX(-101%)',offset:.48},
-        {transform:'translateX(0)',offset:.7},
-        {transform:'translateX(0)',offset:.76},
-        {transform:'translateX(101%)',offset:1}
-      ], {duration,easing:'cubic-bezier(.65,0,.35,1)'}, 'intro')
+        {transform:'translate(0px,0px) rotate(0deg)',opacity:1,offset:.43,easing:'ease-out'},
+        {transform:`translate(${travel*.35}px,-115px) rotate(85deg)`,opacity:1,offset:.57,easing:'ease-in-out'},
+        {transform:`translate(${travel*.72}px,-150px) rotate(182deg)`,opacity:1,offset:.70,easing:'ease-in'},
+        {transform:`translate(${travel}px,-104px) rotate(280deg)`,opacity:0,offset:.87},
+        {transform:`translate(${travel}px,-104px) rotate(280deg)`,opacity:0,offset:1}
+      ], {duration}, 'intro')
     ]);
     cleanup();
   }
@@ -235,27 +238,43 @@ window.FootballMotion = (() => {
           } catch (error) { request.resolve(false); console.error(error); }
           continue;
         }
+        const enteringGame = pendingNavigation.id === 'game';
+        const cover = enteringGame ? 680 : 560;
+        const reveal = enteringGame ? 650 : 590;
+        wipe.classList.toggle('pitch-wipe--game', enteringGame);
         wipe.hidden = false;
         const width = wipe.getBoundingClientRect().width;
         const ballSize = ball.getBoundingClientRect().width;
-        await Promise.all([
-          play(field,[{transform:'translateX(-101%)'},{transform:'translateX(0)'}],{duration:280,easing:'cubic-bezier(.65,0,.35,1)'},'navigation'),
-          play(ball,[{transform:`translateX(${-ballSize-100}px) rotate(-150deg)`,opacity:0},{transform:`translateX(${width-ballSize*.2}px) rotate(230deg)`,opacity:1}],{duration:280,easing:'cubic-bezier(.65,0,.35,1)'},'navigation')
-        ]);
-        // The field's underlying style stays closed between its two animations.
-        field.style.transform='translateX(0)';
+        const arc = Math.min(120, Math.max(32, width * .09));
+        const rolling = enteringGame ? Promise.resolve() : play(ball, [
+          {transform:`translate(${-ballSize}px, ${arc*.5}px) rotate(-60deg)`,opacity:0,offset:0},
+          {transform:`translate(${width*.18}px, ${-arc*.48}px) rotate(28deg)`,opacity:1,offset:.25},
+          {transform:`translate(${width*.58}px, ${-arc}px) rotate(155deg)`,opacity:1,offset:.55},
+          {transform:`translate(${width-ballSize*1.2}px, ${-arc*.34}px) rotate(248deg)`,opacity:1,offset:.81},
+          {transform:`translate(${width+ballSize*.25}px, ${arc*.12}px) rotate(315deg)`,opacity:0,offset:1}
+        ], {duration:cover+reveal,easing:'cubic-bezier(.37,.07,.5,1)'}, 'navigation');
+        await play(field,[
+          {opacity:0,transform:enteringGame?'scale(.94)':'translateX(-3%) scale(1.07)'},
+          {opacity:1,transform:'translateX(0) scale(1)'}
+        ],{duration:cover,easing:'cubic-bezier(.45,0,.24,1)'},'navigation');
+        // Keep the illustration opaque while changing pages, then dissolve it in place.
+        field.style.opacity='1';
         const request = pendingNavigation;
         pendingNavigation = null;
         if (request.id !== 'game') cancelGame();
         try {
           request.commit();
           await Promise.all([
-            play(field,[{transform:'translateX(0)'},{transform:'translateX(101%)'}],{duration:320,easing:'cubic-bezier(.65,0,.35,1)'},'navigation'),
-            play(ball,[{transform:`translateX(${width-ballSize*.2}px) rotate(230deg)`,opacity:1},{transform:`translateX(${width+100}px) rotate(500deg)`,opacity:0}],{duration:280,easing:'ease-out'},'navigation')
+            rolling,
+            play(field,[
+              {opacity:1,transform:'scale(1)'},
+              {opacity:.9,transform:'scale(1.005)',offset:.26},
+              {opacity:0,transform:'scale(1.025)',offset:1}
+            ],{duration:reveal,easing:'cubic-bezier(.42,0,.38,1)'},'navigation')
           ]);
           request.resolve(!pendingNavigation);
         } catch (error) { request.resolve(false); console.error(error); }
-        field.style.transform='';
+        field.style.opacity='';
         wipe.hidden = true;
       }
     } finally {
@@ -270,6 +289,8 @@ window.FootballMotion = (() => {
   function cancelGame() {
     gameRun++;
     finishScope('game');
+    clearAnswer();
+    finishScope('celebration');
     gameBusy = false;
     const stage = byId('quizStage');
     stage?.classList.remove('is-preparing','is-dealing');
@@ -364,6 +385,67 @@ window.FootballMotion = (() => {
     return play(byId('quizStage'),[{opacity:.4},{opacity:1}],{duration:180,easing:'ease-out'},'game');
   }
 
+  function clearAnswer() {
+    finishScope('answer');
+    const feedback = byId('answerMotion');
+    if (feedback) feedback.hidden = true;
+  }
+
+  function showAnswer(correct) {
+    clearAnswer();
+    const feedback = byId('answerMotion');
+    feedback.dataset.outcome = correct ? 'goal' : 'miss';
+    feedback.hidden = false;
+    const icon = feedback.querySelector('.answer-motion-icon');
+    icon.classList.toggle('fa-check', correct);
+    icon.classList.toggle('fa-rotate-left', !correct);
+    const ball = feedback.querySelector('.answer-motion-ball');
+    const goal = feedback.querySelector('.answer-motion-goal');
+    const width = feedback.getBoundingClientRect().width;
+    const gentle = reduced();
+    const fade = [{opacity:0},{opacity:1}];
+    const trajectory = correct ? [
+      {transform:`translateX(${-width*.49}px) rotate(-130deg)`,opacity:0,offset:0},
+      {transform:`translate(${-width*.23}px,-6px) rotate(-60deg)`,opacity:1,offset:.42},
+      {transform:`translateX(${width*.045}px) rotate(8deg)`,opacity:1,offset:.81},
+      {transform:'translateX(0) rotate(0deg)',opacity:1,offset:1}
+    ] : [
+      {transform:`translateX(${-width*.29}px) rotate(-135deg)`,opacity:0,offset:0},
+      {transform:`translate(${width*.20}px,-6px) rotate(82deg)`,opacity:1,offset:.56},
+      {transform:`translate(${width*.09}px,4px) rotate(48deg)`,opacity:1,offset:.78},
+      {transform:'translateX(0) rotate(0deg)',opacity:1,offset:1}
+    ];
+    play(ball,gentle ? fade : trajectory,{duration:gentle?300:860,easing:'ease-out'},'answer');
+    if (correct && !gentle) {
+      play(goal,[{transform:'scaleX(1)'},{transform:'scaleX(.9)'},{transform:'scaleX(1)'}],
+        {duration:330,delay:575,easing:'ease-out'},'answer');
+    }
+    play(icon,fade,{duration:280,delay:gentle?90:570,easing:'ease-out'},'answer');
+  }
+
+  function celebrate(award) {
+    if (!award) return;
+    finishScope('celebration');
+    const gentle = reduced();
+    play(award.querySelector('.quiz-award-icon'),gentle ? [{opacity:0},{opacity:1}] : [
+      {opacity:0,transform:'translateY(16px) scale(.8)'},
+      {opacity:1,transform:'translateY(-3px) scale(1.045)',offset:.7},
+      {opacity:1,transform:'translateY(0) scale(1)'}
+    ],{duration:gentle?330:870,easing:'cubic-bezier(.2,.62,.3,1)'},'celebration');
+    if (gentle) return;
+    const drift = Math.min(290,award.getBoundingClientRect().width*.44);
+    award.querySelectorAll('.quiz-award-petals span').forEach((petal,index) => {
+      const direction = index % 2 ? 1 : -1;
+      const x = direction * drift * (.34 + Math.floor(index/2)*.12);
+      const y = -35 - (index % 4)*12;
+      play(petal,[
+        {opacity:0,transform:'translate(0,0) rotate(0deg)',offset:0},
+        {opacity:.95,transform:`translate(${x*.57}px,${y}px) rotate(${direction*60}deg)`,offset:.42},
+        {opacity:0,transform:`translate(${x}px,52px) rotate(${direction*175}deg)`,offset:1}
+      ],{duration:1080,delay:100+index*25,easing:'ease-out'},'celebration');
+    });
+  }
+
   function resetRunningAnimations() {
     finishIntro();
     finishScope('navigation');
@@ -396,5 +478,5 @@ window.FootballMotion = (() => {
     cancelGame();
   });
 
-  return {startIntro,finishIntro,navigate,collectCards,dealCards,returnToGame,cancelGame,reduced,get gameBusy(){return gameBusy;}};
+  return {startIntro,finishIntro,navigate,collectCards,dealCards,returnToGame,cancelGame,clearAnswer,showAnswer,celebrate,reduced,get gameBusy(){return gameBusy;}};
 })();

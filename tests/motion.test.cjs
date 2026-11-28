@@ -11,7 +11,7 @@ function fixture({reduce=false,api=true,storageBlocked=false}={}) {
   const events={};
   const mediaEvents={};
   const storage=new Map();
-  const classes=()=>({items:new Set(),add(...xs){xs.forEach(x=>this.items.add(x));},remove(...xs){xs.forEach(x=>this.items.delete(x));},contains(x){return this.items.has(x);}});
+  const classes=()=>({items:new Set(),add(...xs){xs.forEach(x=>this.items.add(x));},toggle(x,enabled){if(enabled)this.items.add(x);else this.items.delete(x);},remove(...xs){xs.forEach(x=>this.items.delete(x));},contains(x){return this.items.has(x);}});
   class Element {
     constructor(id,rect={left:0,top:0,width:100,height:150}) {
       this.id=id;this.rect=rect;this.style={setProperty(k,v){this[k]=v;},removeProperty(k){delete this[k];}};this.attrs={};this.hidden=false;this.inert=false;this.disabled=false;this.classList=classes();this.listeners={};this.children=[];this.selectors={};
@@ -46,7 +46,7 @@ function fixture({reduce=false,api=true,storageBlocked=false}={}) {
   ids.quizStage.selectors={'.quiz-arch':new Element('arch'),'.deal-ball':new Element('dealBall')};
   ids.gameArea.rect={left:250,top:300,width:800,height:320};
   ids.gameArea.children=Array.from({length:10},(_,i)=>new Element('card'+i,{left:250+(i%5)*160,top:300+Math.floor(i/5)*165,width:140,height:150}));
-  for(const q of ['.intro-logo','.intro-mark','.intro-boot','.intro-ball','.intro-inner','.intro-turf'])ids.footballIntro.selectors[q]=new Element(q,{left:0,top:0,width:360,height:360});
+  for(const q of ['.intro-logo','.intro-mark','.intro-boot','.intro-ball','.intro-inner','.intro-print'])ids.footballIntro.selectors[q]=new Element(q,{left:0,top:0,width:360,height:360});
   let active='home';
   const styles=new Set();
   const document={head:{append:style=>styles.add(style)},createElement:()=>({textContent:'',remove(){styles.delete(this);}}),body:new Element('body'),activeElement:null,hidden:false,getElementById:id=>ids[id],querySelector:q=>q==='.page-section.active'?{id:active}:q==='.quiz-toolbar'?toolbar:q==='.topbar'?topbar:q==='#page-content-wrapper'?content:undefined,addEventListener(k,fn){events[k]=fn;},removeEventListener(k){delete events[k];}};
@@ -110,7 +110,7 @@ test('navigation uses CSS keyframes when the native animation API is absent',asy
   const navigation=f.motion.navigate('rules',()=>f.setActive('rules'));
   assert.equal(f.ids.pitchWipe.hidden,false);
   assert.equal(f.styles.size,2);
-  assert.ok([...f.styles].some(style=>style.textContent.includes('translateX(-101%)')));
+  assert.ok([...f.styles].some(style=>style.textContent.includes('translateX(-3%)')));
   f.events['window:pagehide']();
   await f.flush();
   assert.equal(f.active,'rules');
@@ -160,7 +160,7 @@ test('restart gathers cards before a shorter redeal',async()=>{
 for(const storageBlocked of [false,true])test('intro can be skipped and plays once, storage blocked='+storageBlocked,async()=>{
   const f=fixture({storageBlocked});const task=f.motion.startIntro();
   assert.equal(f.ids.footballIntro.hidden,false);assert.equal(f.ids.wrapper.inert,true);
-  assert.equal(f.animations.length,5);assert.ok(f.animations.every(a=>a.options.duration===2300));
+  assert.equal(f.animations.length,5);assert.ok(f.animations.every(a=>a.options.duration===3600));
   f.motion.finishIntro();await f.flush();await task;
   assert.equal(f.ids.footballIntro.hidden,true);assert.equal(f.ids.wrapper.inert,false);
   await f.motion.startIntro();assert.equal(f.animations.length,5);
